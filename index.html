@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plataforma de datos IRIS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f171d; --surface:#17222a; --surface2:#1e2c36; --text:#e6edf2; --muted:#98a8b5;
+  --border:#2b3b47; --accent:#4fc1cc; --accent-ink:#06242a;
+  --ok:#6fd39a; --ok-bg:#16352a; --warn:#f0c15b; --warn-bg:#3a2f12; --alert:#ff8a80; --alert-bg:#412120;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9;
+  --off:#9aa7b1; --off-bg:#26333d; --grid:#25343f; --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{width:100%;margin:0;padding:0 clamp(16px,2.5vw,56px)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+nav.tabs{background:var(--surface);border-bottom:1px solid var(--border)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:0;background:none;padding:12px 14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+.tab:hover:not([disabled]){color:var(--text)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab[disabled]{cursor:not-allowed;opacity:.55}
+.tab .soon{font-size:.68rem;font-weight:600;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--off-bg);color:var(--off)}
+main.wrap{padding-top:18px;padding-bottom:40px}
+h2{font-size:1.05rem;margin:0 0 10px}
+h3{font-size:.95rem;margin:0 0 8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:14px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:110ch}
+.detail-row{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.detail-row{grid-template-columns:1fr 1fr}}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.dsel{display:flex;align-items:center;gap:10px}
+.dsel label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1rem;flex:0 1 340px;min-width:0}
+.dsel select{flex:1;width:100%;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;font-size:.9rem;text-overflow:ellipsis}
+.detail-row>.card,.stats-row>.card{min-width:0}
+.dsel{flex-wrap:wrap;min-width:0}
+.st .track{margin-top:7px}
+.st .sv.badv{color:var(--alert)}
+.m-main{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1100px){.m-main{grid-template-columns:1.55fr 1fr}}
+.m-main>.card{min-width:0}
+.tablewrap.tall{max-height:600px}
+.filters input[type=search]{padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;min-width:180px}
+.filters label{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+tr.mrow{cursor:pointer}
+tr.mrow:hover td{background:var(--surface2)}
+tr.mrow.sel td{background:var(--surface2)}
+tr.mrow.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.mc{font-weight:700;white-space:nowrap}
+.seg6{display:flex;gap:2px;min-width:110px}
+.seg6 i{flex:1;height:8px;border-radius:2px;background:var(--border)}
+.seg6 i.done{background:var(--accent)}
+.seg6 i.cur{background:var(--warn)}
+.seg6.late i.cur{background:var(--alert)}
+.seg6.full i{background:var(--ok)}
+.flag{display:inline-block;margin-left:6px;font-size:.66rem;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--alert-bg);color:var(--alert);white-space:nowrap}
+.flag.w{background:var(--warn-bg);color:var(--warn)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.funnel{display:grid;gap:7px}
+.frow{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:10px;font-size:.84rem}
+.frow .ft{height:14px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.frow .ft i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.frow:last-child .ft i{background:var(--ok)}
+.frow .fn{text-align:right;font-weight:700}
+.qcgrid{display:flex;flex-wrap:wrap;gap:12px}
+.qcrow{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;flex:0 0 160px;width:160px;height:160px;text-align:left;background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;font:inherit;color:inherit}
+.qcrow .top{display:none}
+.qcrow .lbl{font-size:1rem;font-weight:700;line-height:1.2}
+.qcrow .lbl small{font-size:.76rem;font-weight:500;margin-top:4px}
+.qcrow.bad{background:var(--alert-bg);border-color:var(--alert)}.qcrow.bad .n,.qcrow.bad .lbl{color:var(--alert)}
+.qcrow.tot{background:var(--surface2);border-color:var(--accent)}.qcrow.tot .n{color:var(--accent)}
+.qcrow.warn{background:var(--warn-bg);border-color:var(--warn)}.qcrow.warn .n,.qcrow.warn .lbl{color:var(--warn)}
+.qcrow:not(.bad):not(.warn):not(.tot){background:var(--ok-bg);border-color:var(--ok)}.qcrow:not(.bad):not(.warn):not(.tot) .n{color:var(--ok)}
+.qcrow:hover{border-color:var(--accent)}
+.qcrow[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+.qcrow .d{width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.qcrow.bad .d{background:var(--alert)}
+.qcrow.warn .d{background:var(--warn)}
+.qcrow .n{font-size:3rem;font-weight:800;line-height:1}
+.qcrow small{display:block;color:var(--muted);font-size:.72rem}
+.m-top{display:grid;grid-template-columns:1fr;gap:14px;container-type:inline-size;--t:128px}
+@media(min-width:1000px){.m-top{grid-template-columns:minmax(0,7fr) minmax(0,4fr);--t:calc((100cqw - 14px)/11 - 11px)}.m-pies{grid-column:1/-1}}
+@media(min-width:1400px){.m-top{grid-template-columns:minmax(0,7fr) minmax(0,4fr) minmax(0,4fr);--t:calc((100cqw - 28px)/15 - 11px)}.m-pies{grid-column:auto}}
+.m-pies{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.m-pies{grid-template-columns:1fr 1fr}}
+.m-pies>.card{min-width:0;display:flex;flex-direction:column;padding:12px 10px}
+.pie-body{flex:1;display:flex;align-items:center;gap:10px}
+.pie-cv{position:relative;flex:1;min-width:0;height:calc(var(--t) + 12px)}
+.m-top>.card{min-width:0;display:flex;flex-direction:column}
+.stgrid{flex:1;display:grid;gap:8px;align-content:center}
+#mQC .qcgrid{flex:1;display:grid;gap:8px;align-content:center}
+#mQC .qcgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:1000px){.stgrid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.stg.tot{border-color:var(--accent)}
+#mQC .qcrow,.stg{width:auto;height:auto;min-height:0;aspect-ratio:1;flex:none;padding:5px;border-radius:12px;gap:4px;justify-content:center;align-items:flex-start;overflow:hidden}
+.stg .n{font-size:1.5rem}
+#mQC .qcrow .n{font-size:1.15rem}
+#mQC .qcrow .lbl,.stg .lbl{font-size:.6rem;line-height:1.15;overflow-wrap:anywhere}
+#mQC .qcrow .lbl small{display:none}
+.stg{display:flex;flex-direction:column;text-align:left;background:var(--surface2);border:2px solid var(--border);cursor:pointer;font:inherit;color:inherit}
+.stg .n{font-weight:800;line-height:1;color:var(--accent)}
+.stg .lbl{font-weight:700}
+.stg .bar{display:block;width:100%;height:6px;border-radius:99px;background:var(--border);margin-top:2px;overflow:hidden}
+.stg .bar b{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.stg.last .bar b{background:var(--ok)}
+.stg.last .n{color:var(--ok)}
+.stg:hover{border-color:var(--accent)}
+.stg[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+.sheet-top{display:flex;gap:14px;align-items:flex-start;margin:6px 0 12px}
+#qrBox{background:#fff;padding:6px;border-radius:8px;line-height:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:.84rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.sheet h4{margin:14px 0 8px;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tl .n{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;position:relative;padding-bottom:10px}
+.tl .n::before{content:"";position:absolute;left:10px;top:18px;bottom:-2px;width:2px;background:var(--border)}
+.tl .n:last-child::before{display:none}
+.tl .dot{width:14px;height:14px;border-radius:50%;margin:3px 0 0 3px;background:var(--border);border:2px solid var(--border)}
+.tl .done .dot{background:var(--ok);border-color:var(--ok)}
+.tl .cur .dot{background:var(--surface);border-color:var(--warn)}
+.tl .cur.late .dot{border-color:var(--alert)}
+.tl .tx b{font-size:.85rem}
+.tl .tx span{display:block;color:var(--muted);font-size:.74rem}
+.tl .dt{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.files td,.files th{padding:6px 8px;font-size:.78rem}
+.files td.h{font-family:ui-monospace,Consolas,monospace;color:var(--muted)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.ts-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:8px}
+.ts-head h3{margin:0}
+.ts-range{display:flex;gap:4px}
+.ts-range button{border:1px solid var(--border);background:var(--surface2);border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:600;cursor:pointer}
+.ts-range button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.ts-cv{position:relative;height:250px}
+.dt-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
+.dt-head h3{margin:0}
+.dt-title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ptabs{display:flex;gap:2px}
+.ptabs button{border:0;background:none;padding:4px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.ptabs button:hover{color:var(--text)}
+.ptabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.dt-ctl{display:flex;align-items:center;gap:8px}
+.usel,.dt-ctl select{padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;font-size:.85rem}
+.dt-ctl .btn{padding:5px 10px;font-size:.85rem}
+.tablewrap.dt{max-height:380px}
+.dt th,.dt td{padding:4px 7px;font-size:.8rem;white-space:nowrap}
+.dt th small{display:block;font-size:.66rem;font-weight:500;color:var(--muted);opacity:.85}
+.dt th{text-transform:none;letter-spacing:0}
+.dt th:not(:first-child),.dt td:not(:first-child){text-align:right}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#printLabel{display:none}
+@media print{
+  body>*:not(#printLabel){display:none!important}
+  #printLabel{display:block!important;background:#fff;color:#000;padding:16px;width:340px;font:14px system-ui,sans-serif}
+  #printLabel img{width:140px;height:140px}
+  #printLabel .pc{font-size:20px;font-weight:700;margin:8px 0 4px}
+}
+.stats-row{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.stats-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stats-row>.card{container-type:inline-size}
+.sg-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:8px}
+.sg-head h3{margin:0;font-size:1rem}
+.sg-head .sm{font-size:.78rem;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+.sbody{display:grid;grid-template-columns:1fr;gap:14px}
+@container (min-width:600px){.sbody{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.dpanel{min-width:0}
+.dpanel .dtitle{margin-top:12px}
+.dpanel .usel{width:100%;max-width:320px}
+.st{min-width:0;background:var(--surface2);border-radius:10px;padding:7px 9px}
+.st.g{--gc:var(--accent);background:color-mix(in srgb,var(--gc) 11%,var(--surface2));border:1px solid color-mix(in srgb,var(--gc) 38%,var(--border));display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px 6px;border-radius:9px}
+.st.g .sl{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.68rem;font-weight:600;color:var(--text);white-space:nowrap}
+.st.g .sl i{width:7px;height:7px;border-radius:50%;background:var(--gc);flex:0 0 auto}
+.st.g .gb{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px;min-width:0;width:100%}
+.st.g svg{width:62px;height:auto;display:block}
+.st.g .gv{text-align:center;min-width:0;width:100%}
+.st.g .v{font-size:1rem;font-weight:700;line-height:1.1;white-space:nowrap}
+.st.g .v small{font-size:.58rem;font-weight:500;color:var(--muted);margin-left:2px}
+.st.g[data-k]{cursor:pointer;user-select:none}
+.st.g[data-k]:hover{border-color:var(--gc)}
+.st.g[data-k]:focus-visible{outline:2px solid var(--gc);outline-offset:2px}
+.st.g[aria-pressed="false"]{opacity:.42;filter:saturate(.35);background:var(--surface2)}
+.st.g .sr{font-size:.62rem;line-height:1.2;color:var(--muted)}
+.st.g .sr{font-size:.72rem;color:var(--muted)}
+.st .sl{font-size:.72rem;color:var(--muted)}
+.st .sv{font-size:1.15rem;font-weight:700;line-height:1.2}
+.st .sv small{font-size:.7rem;font-weight:500;color:var(--muted);margin-left:3px}
+.rng{position:relative;height:6px;border-radius:99px;background:var(--border);margin:5px 0 3px}
+.rng i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--accent);opacity:.55;min-width:4px}
+.rng b{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:var(--text)}
+.st .sr{font-size:.68rem;color:var(--muted)}
+.stack{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:7px 0 5px;background:var(--border)}
+.stack i{display:block}.stack .ok{background:var(--ok)}.stack .alert{background:var(--alert)}.stack .off{background:var(--off)}
+.dtitle{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 5px}
+.drow{display:grid;grid-template-columns:minmax(150px,1.3fr) 1.4fr 72px;align-items:center;gap:10px;font-size:.8rem;margin-bottom:4px}
+.drow .dl small{color:var(--muted);font-size:.7rem;margin-left:6px}
+.drow .dn{text-align:right;font-weight:600}
+.dv{position:relative;height:10px;border-radius:99px;background:var(--surface2)}
+.dv::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.dv span{position:absolute;top:0;bottom:0;border-radius:99px}
+.dv .pos{background:var(--accent)}.dv .neg{background:var(--warn)}
+@media(min-width:560px){.plan-rivers{grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-template-columns:repeat(2,1fr);gap:12px 20px;align-content:stretch}}
+.chip{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.alert{background:var(--alert-bg);color:var(--alert)}
+.chip.off{background:var(--off-bg);color:var(--off)}
+.track{position:relative;height:8px;border-radius:99px;background:var(--surface2)}
+.track i{display:block;height:100%;border-radius:99px;background:var(--accent);font-style:normal;transition:width .6s}
+.track i.bad{background:var(--alert)}
+.track .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--alert);opacity:.85}
+.btn{border:1px solid var(--border);background:var(--surface2);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface2);padding:7px 12px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chartbox{position:relative;height:clamp(290px,34vh,460px)}
+.hint{font-size:.78rem;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.filters select{padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit}
+.tablewrap{overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{position:sticky;top:0;background:var(--surface2);font-size:.76rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+td.t{white-space:nowrap}
+.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.Alarma{background:var(--alert-bg);color:var(--alert)}
+.tag.Normalizado{background:var(--ok-bg);color:var(--ok)}
+.tag.Tratamiento{background:var(--warn-bg);color:var(--warn)}
+.tag.Mantención{background:var(--off-bg);color:var(--off)}
+.section{margin-bottom:16px}
+.arch{margin-top:8px}
+.arch ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.arch li{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:.82rem;flex:1 1 150px;position:relative}
+.arch li b{display:block}
+.arch li span{color:var(--muted);font-size:.76rem}
+.arch li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);z-index:1;display:none}
+@media(min-width:1000px){.arch li:not(:last-child)::after{display:block}}
+.notice{border:1px dashed var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.82rem;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-width:0}
+.kpi .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+.geo{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1000px){.geo{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.geo-side{display:grid;gap:14px;align-content:start;min-width:0}
+.geo .card{min-width:0}
+.mapcard{padding:6px;display:flex}
+.mapbox{flex:1;min-height:600px;border-radius:8px;overflow:hidden;background:var(--bg)}
+@media(min-width:1000px){.mapbox{min-height:640px}}
+.mapbox .nomap{display:flex;height:100%;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:16px}
+.leaflet-container{background:var(--bg);font:12px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.4}
+.leaflet-container .leaflet-popup-content a{color:var(--accent)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
+.leaflet-control-attribution{background:rgba(15,23,29,.8)!important;color:var(--muted)!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.mleg{background:rgba(15,23,29,.85);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:.72rem;color:var(--text);line-height:1.7}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.spd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.sqm i{display:block;width:10px;height:10px;box-sizing:border-box;border:2px solid var(--surface);transform:rotate(45deg)}
+.tgrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tgl{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:2px 0 5px}
+.tg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface2);border-radius:999px;padding:3px 11px 3px 8px;font-size:.78rem;font-weight:600;color:var(--text);cursor:pointer}
+.tg i{width:10px;height:10px;border-radius:50%;background:var(--gc,var(--muted))}
+.tg[aria-pressed="true"]{border-color:var(--gc,var(--accent))}
+.tg[aria-pressed="false"]{opacity:.45;filter:saturate(.35)}
+.tg[role="radio"][aria-checked="false"]{opacity:.75}
+.tg[role="radio"][aria-checked="true"]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 18%,var(--surface2))}
+.ctl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.ctl-row label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.ctl-row input[type=range]{width:180px;accent-color:var(--accent)}
+.rbar{display:flex;align-items:center;gap:8px;min-width:110px}
+.rbar span{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.rbar span i{display:block;height:100%;border-radius:99px}
+.inv-al{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1000px){.inv-al{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.inv-al>*{min-width:0}
+.acard{border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:9px 12px;margin-top:8px}
+.ahead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:2px}
+.alinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px;font-size:.82rem}
+#iBasins .tablewrap{max-height:520px}
+tr.grp td{background:var(--surface2);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.dstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+@media(min-width:560px){.dstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dstats div{background:var(--surface2);border-radius:10px;padding:6px 10px}
+.dstats b{display:block;font-size:1.15rem}
+.dstats span{font-size:.72rem;color:var(--muted)}
+#nAssume summary{cursor:pointer;font-weight:700}
+#nAssume table{margin-top:10px}
+.placeholder{text-align:center;color:var(--muted);padding:60px 16px}
+#toasts{position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:3000;max-width:calc(100vw - 24px)}
+.toast{background:var(--surface);border:1px solid var(--alert);border-left:5px solid var(--alert);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.85rem;max-width:360px}
+.toast b{color:var(--alert)}
+footer{color:var(--muted);font-size:.78rem;padding-bottom:30px}
+.protobar{background:var(--warn-bg);color:var(--warn);text-align:center;font-size:13px;font-weight:600;padding:6px 12px;border-bottom:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="protobar">Prototipo de demostración · datos sintéticos · no es un sistema oficial ni está conectado a sistemas reales</div>
+<nav class="tabs" aria-label="Módulos de la demo">
+  <div class="wrap" role="tablist" id="tablist"></div>
+</nav>
+
+<main class="wrap">
+  <section id="tab-rios" role="tabpanel">
+    <div class="stats-row section" id="statsRow"></div>
+
+    <div class="detail-row section">
+      <div class="card" id="tsR"></div>
+      <div class="card" id="tsL"></div>
+    </div>
+
+    <div class="detail-row section">
+      <div class="card" id="tbR"></div>
+      <div class="card" id="tbL"></div>
+    </div>
+  </section>
+
+  <section id="tab-invasoras" role="tabpanel" hidden>
+    <div class="notice">Datos sintéticos de demostración · Red de ríos esquemática, no es hidrografía real · Modelo ilustrativo con parámetros supuestos. No es una predicción.</div>
+    <div class="section"><div class="ts-range" id="iView" role="group" aria-label="Vista"><button type="button" data-v="riesgo" aria-pressed="true">Distribución y riesgo</button><button type="button" data-v="alertas" aria-pressed="false">Alertas</button></div></div>
+    <div id="iAlerts" hidden>
+      <div class="card section" id="aCtl"></div>
+      <div class="kpis section" id="aKpi"></div>
+      <div class="inv-al section">
+        <div class="card" id="aFeed"></div>
+        <div class="card" id="aSub" style="align-self:start"></div>
+      </div>
+    </div>
+    <div id="iRisk">
+      <div class="card section" id="iCtl"></div>
+      <div class="kpis section" id="iKpi"></div>
+      <div class="geo section">
+        <div class="card mapcard"><div id="iMap" class="mapbox" role="img" aria-label="Mapa de Chile con la red de ríos esquemática, los sitios de muestreo y el riesgo por tramo; la tabla de cuencas es su equivalente textual"></div></div>
+        <div class="geo-side">
+          <div class="card" id="iBasins"></div>
+          <div class="card" id="iDetail"></div>
+          <details class="card" id="iAssume"></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="tab-muestras" role="tabpanel" hidden>
+    <div class="m-top section">
+      <div class="card" id="mStg"></div>
+      <div class="card" id="mQC"></div>
+      <div class="m-pies">
+        <div class="card" id="mLab"></div>
+        <div class="card" id="mTyp"></div>
+      </div>
+    </div>
+    <div class="m-main section">
+      <div class="card" id="mList"></div>
+      <div class="card" id="mSheet"></div>
+    </div>
+  </section>
+</main>
+<div class="wrap"><footer>Prototipo sin conexión a sistemas reales.</footer></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="printLabel" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const nf1 = new Intl.NumberFormat('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f1 = v => nf1.format(v);
+const pad = n => String(n).padStart(2,'0');
+const fmtDT = t => { const d=new Date(t); return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtHM = t => { const d=new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/* ---------- datos sintéticos (semilla fija) ---------- */
+const T0 = Date.now();
+const MIN = 60000, DAY = 24*60*MIN;
+const histRng = mulberry32(20261112);
+const liveRng = mulberry32(777);
+
+const UNITS = [
+  {id:'R1',kind:'Río',dim:'(hasta 200 m × 5 m)',tr:'Control',note:'',tBase:12,tAmp:1.0,qBase:42,o2Base:9.4,o2Off:0,phase:0.3},
+  {id:'R2',kind:'Río',dim:'(hasta 200 m × 5 m)',tr:'Control',note:'réplica',tBase:12,tAmp:1.0,qBase:38,o2Base:9.4,o2Off:0.1,phase:1.1},
+  {id:'R3',kind:'Río',dim:'(hasta 200 m × 5 m)',tr:'+3 °C',note:'calefactor',tBase:15,tAmp:0.5,qBase:40,o2Base:9.4,o2Off:-0.3,phase:2.0,heater:true},
+  {id:'R4',kind:'Río',dim:'(hasta 200 m × 5 m)',tr:'Contaminante',note:'cafeína',tBase:12,tAmp:1.0,qBase:44,o2Base:9.4,o2Off:-0.8,phase:2.7},
+  {id:'R5',kind:'Río',dim:'(hasta 200 m × 5 m)',tr:'Presencia de invasora',note:'trucha arcoíris',tBase:12,tAmp:1.0,qBase:36,o2Base:9.4,o2Off:-0.2,phase:3.4},
+  {id:'R6',kind:'Río',dim:'(hasta 200 m × 5 m)',tr:'Restauración',note:'',tBase:12,tAmp:1.0,qBase:46,o2Base:9.4,o2Off:0.2,phase:4.1},
+  {id:'L1',kind:'Laguna',dim:'',tr:'Control',note:'',tBase:13,tAmp:1.2,qBase:150,o2Base:8.7,o2Off:0,phase:0.9},
+  {id:'L2',kind:'Laguna',dim:'',tr:'Contaminante',note:'ibuprofeno',tBase:13,tAmp:1.2,qBase:142,o2Base:8.7,o2Off:-2.1,phase:1.7},
+  {id:'L3',kind:'Laguna',dim:'',tr:'+3 °C',note:'',tBase:16,tAmp:0.6,qBase:155,o2Base:8.7,o2Off:-0.3,phase:2.5},
+  {id:'L4',kind:'Laguna',dim:'',tr:'Control',note:'',tBase:13,tAmp:1.2,qBase:148,o2Base:8.7,o2Off:0,phase:3.3,offline:true},
+  {id:'L5',kind:'Laguna',dim:'',tr:'Presencia de invasora',note:'rana africana',tBase:13,tAmp:1.2,qBase:160,o2Base:8.7,o2Off:-0.5,phase:4.0},
+  {id:'L6',kind:'Laguna',dim:'',tr:'Restauración',note:'',tBase:13,tAmp:1.2,qBase:152,o2Base:8.7,o2Off:0.2,phase:4.8},
+];
+UNITS.forEach(u => { u.isRiver = u.kind==='Río'; });
+const EXTRA = {R4:{cb:18}, R5:{tb:1}, R6:{tb:2.5}, L2:{cb:10}, L5:{cl:5,tb:2}};
+UNITS.forEach(u => { u.ex = EXTRA[u.id] || {}; });
+
+function reading(u, t, rng){
+  const d = new Date(t);
+  const h = d.getHours() + d.getMinutes()/60;
+  const diurnal = Math.sin((h-9)/24*2*Math.PI);
+  let drift = 0;
+  if(u.heater){
+    const m = (T0 - t)/MIN;          // minutos antes de la carga
+    drift = m > 75 ? 0.4 : (m > 35 ? 0.4 + (75-m)/40*3.0 : 3.4);
+  }
+  const temp = u.tBase + drift + u.tAmp*diurnal + (rng()-.5)*0.3;
+  const q = u.qBase*(1 + 0.04*Math.sin(t/3.6e6/5 + u.phase)) + (rng()-.5)*u.qBase*0.012;
+  const o2 = u.o2Base - 0.25*(temp-u.tBase) + u.o2Off + (rng()-.5)*0.15;
+  const b = u.isRiver ? {tb:2.5,cb:85,pb:7.3,cl:2} : {tb:5,cb:95,pb:7.5,cl:6};
+  const ex = u.ex || {};
+  const turb = Math.max(0.3, (b.tb+(ex.tb||0))*(1+0.15*Math.sin(t/3.6e6/7+u.phase)) + (rng()-.5)*0.6);
+  const cond = b.cb+(ex.cb||0) + 3*Math.sin(t/3.6e6/9+u.phase) + (rng()-.5)*1.5;
+  const ph = b.pb + (u.isRiver?0.1:0.25)*diurnal + (rng()-.5)*0.04;
+  const chl = Math.max(0.2, (b.cl+(ex.cl||0))*(1+0.25*diurnal) + (rng()-.5)*0.4);
+  return {t, temp, q, o2, turb, cond, ph, chl};
+}
+UNITS.forEach(u => {
+  u.series = [];
+  const end = u.offline ? T0 - 120*MIN : T0;
+  for(let t = T0 - DAY; t <= end; t += 15*MIN) u.series.push(reading(u, t, histRng));
+});
+
+const EVENTS = [
+  [45,'R3','Alarma','Temperatura 17,6 °C superó el umbral de 17,5 °C. Aviso enviado por correo y WhatsApp.'],
+  [110,'L4','Mantención','Sin señal del datalogger. Visita técnica programada.'],
+  [190,'L2','Tratamiento','Dosis de ibuprofeno ajustada a 5 µg/L (fase 2).'],
+  [320,'R6','Tratamiento','Inicio de aporte de sedimento de restauración.'],
+  [410,'R1','Mantención','Limpieza del sensor de oxígeno.'],
+  [520,'L5','Tratamiento','Liberación de ejemplares de rana africana (lote 1).'],
+  [620,'R4','Tratamiento','Dosis de cafeína ajustada a 2 µg/L.'],
+  [700,'R3','Tratamiento','Calefactor configurado a +3 °C sobre el control.'],
+  [790,'R2','Mantención','Calibración del caudalímetro.'],
+  [900,'L1','Mantención','Revisión de la bomba de recirculación.'],
+  [1010,'R5','Tratamiento','Liberación de trucha arcoíris (lote 2).'],
+  [1130,'L3','Tratamiento','Calefactor configurado a +3 °C sobre el control.'],
+  [1300,'R2','Mantención','Limpieza de rejilla de entrada.'],
+].map(([m,unit,type,msg]) => ({t:T0-m*MIN, unit, type, msg}));
+
+/* ---------- estado ---------- */
+const DEF_TH = {temp:17.5, o2:6.0};
+const TH = {...DEF_TH};
+const state = {sel:{R:'R1',L:'L1'}, metric:{R:'temp',L:'temp'}, alarms:{}, lastTick:T0, unitSel:{R:'',L:''}, fType:{R:'',L:''}};
+UNITS.forEach(u => state.alarms[u.id] = new Set());
+const last = u => u.series[u.series.length-1];
+const byId = id => UNITS.find(u => u.id===id);
+
+function violations(u){
+  const set = new Set();
+  if(u.offline) return set;
+  const r = last(u);
+  if(r.temp > TH.temp) set.add('temp');
+  if(r.o2 < TH.o2) set.add('o2');
+  return set;
+}
+function evaluate(silent){
+  UNITS.forEach(u => {
+    const now = violations(u), before = state.alarms[u.id];
+    now.forEach(k => { if(!before.has(k) && !silent) raise(u,k); });
+    before.forEach(k => { if(!now.has(k) && !silent) clear(u,k); });
+    state.alarms[u.id] = now;
+  });
+}
+function raise(u,k){
+  const r = last(u);
+  const msg = k==='temp' ? `Temperatura ${f1(r.temp)} °C superó el umbral de ${f1(TH.temp)} °C. Aviso enviado por correo y WhatsApp (simulado).`
+                         : `Oxígeno ${f1(r.o2)} mg/L bajó del umbral de ${f1(TH.o2)} mg/L. Aviso enviado por correo y WhatsApp (simulado).`;
+  EVENTS.unshift({t:Date.now(), unit:u.id, type:'Alarma', msg});
+  toast(`<b>Alarma ${u.id}</b><br>${msg}`);
+}
+function clear(u,k){
+  const r = last(u);
+  const msg = k==='temp' ? `Temperatura volvió a ${f1(r.temp)} °C.` : `Oxígeno recuperado (${f1(r.o2)} mg/L).`;
+  EVENTS.unshift({t:Date.now(), unit:u.id, type:'Normalizado', msg});
+}
+function toast(html){
+  const el = document.createElement('div');
+  el.className = 'toast'; el.innerHTML = html;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 6500);
+}
+
+/* ---------- pestañas ---------- */
+const TABS = [
+  {id:'muestras', label:'Muestras y trazabilidad', ready:true},
+  {id:'rios', label:'Ríos experimentales', ready:true},
+  {id:'invasoras', label:'Invasoras: presencia y riesgo', ready:true},
+];
+(function buildTabs(){
+  const list = $('#tablist');
+  TABS.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.id = 'tabbtn-'+t.id;
+    b.setAttribute('role','tab'); b.setAttribute('aria-controls','tab-'+t.id);
+    b.innerHTML = t.label + (t.ready ? '' : '<span class="soon">Próximamente</span>');
+    if(!t.ready){ b.disabled = true; b.title = 'Próximamente'; }
+    b.addEventListener('click', () => { location.hash = t.id; });
+    list.appendChild(b);
+  });
+})();
+const inited = {};
+function showTab(){
+  let parts = location.hash.replace('#','').split('/');
+  if(parts[0]==='atlas') parts = ['invasoras', parts[1] || ''];                               // enlaces antiguos
+  else if(parts[0]==='anticipacion') parts = ['invasoras', 'riesgo', parts[1] || ''];
+  const t = TABS.find(x => x.id===parts[0] && x.ready) || TABS[0];
+  TABS.forEach(x => {
+    $('#tab-'+x.id).hidden = x.id !== t.id;
+    $('#tabbtn-'+x.id).setAttribute('aria-selected', x.id===t.id ? 'true':'false');
+  });
+  if(t.id==='muestras'){
+    if(!inited.muestras){ inited.muestras = true; initMuestras(); }
+    if(parts[1]) selectSampleByCode(decodeURIComponent(parts[1]));
+  }
+  if(t.id==='invasoras'){
+    invRoute(parts.slice(1));
+  }
+}
+window.addEventListener('hashchange', showTab);
+
+/* ---------- tarjetas ---------- */
+const RANGE = {temp:[8,22], o2:[4,11], qR:[20,60], qL:[100,200], turb:[0,20], cond:[40,200], ph:[6.5,8.5], chl:[0,15]};
+const pct = (v,r) => Math.max(0, Math.min(100, (v-r[0])/(r[1]-r[0])*100));
+const nfx = (v,d) => new Intl.NumberFormat('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const mean = a => a.reduce((x,y) => x+y, 0) / a.length;
+const DELTA_MAX = {temp:8, o2:3, turb:8, chl:12};
+const DELTA_LBL = {temp:['Temperatura','°C',1], o2:['Oxígeno','mg/L',1], turb:['Turbidez','NTU',1], chl:['Clorofila-a','µg/L',1]};
+function deltaKey(u){
+  if(u.tr==='+3 °C') return 'temp';
+  if(u.tr==='Contaminante') return 'o2';
+  if(u.tr==='Presencia de invasora') return u.isRiver ? 'turb' : 'chl';
+  if(u.tr==='Restauración') return 'turb';
+  return null;
+}
+/* medidores semicirculares: colores = primeras 7 posiciones de la paleta categórica validada (modo oscuro) */
+const GCOL = {temp:'#3987e5', o2:'#d95926', turb:'#199e70', cond:'#c98500', ph:'#d55181', chl:'#008300', q:'#9085e9'};
+const gp = (f,r) => [60 - r*Math.cos(Math.PI*f), 62 - r*Math.sin(Math.PI*f)];
+function garc(a,b,r){
+  if(b-a < .002) return '';
+  const [x1,y1] = gp(a,r), [x2,y2] = gp(b,r);
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+function gline(f,r1,r2,stroke,w){
+  const [x1,y1] = gp(f,r1), [x2,y2] = gp(f,r2);
+  return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+}
+function statsBody(isRiver){
+  const g = isRiver ? 'R' : 'L', sel = state.unitSel[g];
+  const us = UNITS.filter(u => u.isRiver===isRiver), on = us.filter(u => !u.offline);
+  const scope = sel ? us.filter(u => u.id===sel) : us;
+  const live = scope.filter(u => !u.offline), vu = live.length ? live : scope;   /* unidad sin señal: último dato conocido */
+  const R = u => last(u);
+  const vars = [
+    ['temp','Temperatura','°C',RANGE.temp,1], ['o2','Oxígeno','mg/L',RANGE.o2,1],
+    ['turb','Turbidez','NTU',RANGE.turb,1], ['cond','Conductividad','µS/cm',RANGE.cond,0],
+    ['ph','pH','',RANGE.ph,2], ['chl','Clorofila-a','µg/L',RANGE.chl,1],
+    ['q', isRiver?'Caudal':'Nivel', isRiver?'L/s':'cm', isRiver?RANGE.qR:RANGE.qL, isRiver?1:0],
+  ];
+  const tiles = vars.map(([k,l,un,rg,d]) => {
+    const vals = vu.map(u => R(u)[k]), m = mean(vals), lo = Math.min(...vals), hi = Math.max(...vals);
+    const fm = pct(m,rg)/100, th = k==='temp' ? TH.temp : (k==='o2' ? TH.o2 : null);
+    const col = GCOL[k];
+    const svg = `<svg viewBox="0 0 120 68" role="img" aria-label="${l}: media ${nfx(m,d)} ${un}, rango ${nfx(lo,d)} a ${nfx(hi,d)}, escala ${rg[0]} a ${rg[1]}">` +
+      `<path d="${garc(0,1,46)}" fill="none" stroke="var(--border)" stroke-width="10" stroke-linecap="round"/>` +
+      `<path d="${garc(pct(lo,rg)/100,pct(hi,rg)/100,57)}" fill="none" stroke="${col}" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>` +
+      `<path d="${garc(0,fm,46)}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/>` +
+      gline(fm,36,53,'#fff',3) + (th!==null ? gline(pct(th,rg)/100,38,56,'var(--alert)',2.6) : '') + `</svg>`;
+    const on_ = !tsState[isRiver?'R':'L'].off.has(k);
+    return `<div class="st g" role="button" tabindex="0" aria-pressed="${on_}" data-g="${isRiver?'R':'L'}" data-k="${k}" title="Clic para ${on_?'ocultar':'mostrar'} en la serie de tiempo" style="--gc:${col}"><div class="sl"><i></i>${l}</div><div class="gb">${svg}` +
+      `<div class="gv"><div class="v num">${nfx(m,d)}<small>${un}</small></div><div class="sr num">${scope.length===1 ? scope[0].id+(scope[0].offline?' · sin señal':'') : nfx(lo,d)+' – '+nfx(hi,d)}</div></div></div></div>`;
+  }).join('');
+  const al = scope.filter(u => state.alarms[u.id].size>0).length, off = scope.filter(u => u.offline).length, ok = scope.length-al-off, n = scope.length;
+  let acc = 0;
+  const seg = (cnt,cv) => { const f0 = acc/n, f1_ = (acc+cnt)/n; acc += cnt; return cnt ? `<path d="${garc(f0+.012,f1_-.012,46)}" fill="none" style="stroke:var(${cv})" stroke-width="10" stroke-linecap="butt"/>` : ''; };
+  const status = `<div class="st g" style="--gc:var(--ok)"><div class="sl"><i></i>Estado</div><div class="gb">` +
+    `<svg viewBox="0 0 120 68" role="img" aria-label="${ok} de ${n} unidades OK">` + seg(ok,'--ok') + seg(al,'--alert') + seg(off,'--off') + `</svg>` +
+    `<div class="gv"><div class="v num">${ok}/${n}<small>OK</small></div><div class="sr">${al?`${al} en alerta`:'sin alertas'}${off?` · ${off} sin señal`:''}</div></div></div></div>`;
+  const ctrl = on.filter(u => u.tr==='Control');
+  const rows = scope.filter(u => !u.offline && u.tr!=='Control' && deltaKey(u)).map(u => {
+    const k = deltaKey(u), [lbl,un,d] = DELTA_LBL[k];
+    const base = mean(ctrl.map(c => R(c)[k])), dv = R(u)[k]-base;
+    const w = Math.min(50, Math.abs(dv)/DELTA_MAX[k]*50);
+    return `<div class="drow"><span class="dl">${u.id} · ${u.tr}<small>${lbl}</small></span>` +
+      `<div class="dv"><span class="${dv>=0?'pos':'neg'}" style="left:${dv>=0?50:50-w}%;width:${w}%"></span></div>` +
+      `<span class="dn num">${dv>=0?'+':'−'}${nfx(Math.abs(dv),d)} ${un}</span></div>`;
+  }).join('');
+  return {tiles: tiles + status,
+    diff: `<div class="dtitle">Diferencia con el control (${ctrl.map(c=>c.id).join(', ')})</div>${rows || '<div class="hint">Sin comparación: la unidad elegida es control o no tiene señal.</div>'}`};
+}
+function buildStats(){
+  $('#statsRow').innerHTML = ['R','L'].map(g => {
+    const isR = g==='R', us = UNITS.filter(u => u.isRiver===isR);
+    return `<div class="card"><div class="sg-head"><h3>${isR?'Ríos':'Lagunas'}</h3></div><div class="sbody"><div class="tiles" id="st${g}"></div>` +
+      `<div class="dpanel"><select class="usel" id="us${g}" aria-label="Filtrar ${isR?'río':'laguna'}"><option value="">Todos (${us.length} unidades)</option>${us.map(u => `<option value="${u.id}">${u.id} · ${u.tr}${u.offline?' · sin señal':''}</option>`).join('')}</select><div id="df${g}"></div></div></div></div>`;
+  }).join('');
+  ['R','L'].forEach(g => $('#us'+g).addEventListener('change', e => { state.unitSel[g] = e.target.value; refresh(); }));
+}
+function updateKpis(){
+  ['R','L'].forEach(g => { const b = statsBody(g==='R'); $('#st'+g).innerHTML = b.tiles; $('#df'+g).innerHTML = b.diff; });
+}
+
+/* ---------- series de tiempo (media de las unidades en línea, mismos colores que los medidores) ---------- */
+const TS_VARS = isR => [
+  ['temp','Temperatura','°C',RANGE.temp,1], ['o2','Oxígeno','mg/L',RANGE.o2,1],
+  ['turb','Turbidez','NTU',RANGE.turb,1], ['cond','Conductividad','µS/cm',RANGE.cond,0],
+  ['ph','pH','',RANGE.ph,2], ['chl','Clorofila-a','µg/L',RANGE.chl,1],
+  ['q', isR?'Caudal':'Nivel', isR?'L/s':'cm', isR?RANGE.qR:RANGE.qL, isR?1:0],
+];
+const tsState = {R:{hours:6, off:new Set()}, L:{hours:6, off:new Set()}};
+const tsChart = {};
+function groupSeries(g){
+  const on = UNITS.filter(u => u.isRiver===(g==='R') && !u.offline);
+  const n = Math.min(...on.map(u => u.series.length)), keys = ['temp','o2','turb','cond','ph','chl','q'], out = [];
+  for(let i=0; i<n; i++){
+    const rows = on.map(u => u.series[u.series.length-n+i]), o = {t:rows[0].t};
+    keys.forEach(k => { o[k] = mean(rows.map(x => x[k])); });
+    out.push(o);
+  }
+  return out;
+}
+const tsSource = g => state.unitSel[g] ? byId(state.unitSel[g]).series : groupSeries(g);
+const scopeLabel = g => { const id = state.unitSel[g]; if(!id) return 'media de las unidades'; const u = byId(id); return `${u.id} · ${u.tr}`; };
+function buildTs(g){
+  const isR = g==='R', vars = TS_VARS(isR), st = tsState[g];
+  $('#ts'+g).innerHTML = `<div class="ts-head"><h3 id="tsh${g}">Series de tiempo · ${isR?'Ríos':'Lagunas'}</h3><div class="ts-range" id="tr${g}">${[1,6,24].map(h => `<button type="button" data-h="${h}" aria-pressed="${h===st.hours}">${h} h</button>`).join('')}</div></div>` +
+    `<div class="ts-cv"><canvas id="tcv${g}" role="img" aria-label="Series de tiempo de ${isR?'ríos':'lagunas'}: media de las unidades por variable"></canvas></div>` +
+    `<div class="hint" style="margin-top:6px">Haz clic en un medidor para ocultar o mostrar su variable aquí (mismo color). Cada variable se dibuja según su posición en la escala del medidor (0–100 %); el valor real está en el tooltip.</div>`;
+  $('#tr'+g).addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; st.hours = +b.dataset.h; document.querySelectorAll(`#tr${g} button`).forEach(x => x.setAttribute('aria-pressed', x===b ? 'true' : 'false')); updateTs(g); });
+  if(typeof Chart === 'undefined') return;
+  const grid = cssv('--grid'), muted = cssv('--muted');
+  tsChart[g] = new Chart($('#tcv'+g), {type:'line',
+    data:{datasets: vars.map(([k,l,un,rg,d]) => ({label:l, key:k, unit:un, dec:d, data:[], borderColor:GCOL[k], backgroundColor:GCOL[k], borderWidth:2, pointRadius:0, pointHoverRadius:4, tension:.25}))},
+    options:{responsive:true, maintainAspectRatio:false, animation:false, parsing:false, interaction:{mode:'index', intersect:false, axis:'x'},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{title:i => fmtDT(i[0].parsed.x), label:c => ` ${c.dataset.label}: ${nfx(c.raw.v,c.dataset.dec)} ${c.dataset.unit}`.trimEnd()}}},
+      scales:{x:{type:'linear', grid:{color:grid}, ticks:{maxTicksLimit:7, callback:v => fmtHM(v), color:muted}},
+              y:{suggestedMin:0, suggestedMax:100, grid:{color:grid}, ticks:{stepSize:25, color:muted, callback:v => v+'%'}, title:{display:true, text:'Posición en la escala de cada variable', color:muted}}}}});
+}
+function updateTs(g){
+  const c = tsChart[g]; if(!c) return;
+  const vars = TS_VARS(g==='R'), st = tsState[g], now = Date.now(), t0 = now - st.hours*3600000;
+  const rows = tsSource(g).filter(r => r.t >= t0);
+  $('#tsh'+g).textContent = `Series de tiempo · ${g==='R'?'Ríos':'Lagunas'} · ${scopeLabel(g)}`;
+  c.data.datasets.forEach((ds,i) => {
+    const [k,,,rg] = vars[i];
+    ds.hidden = st.off.has(k);
+    ds.data = rows.map(r => ({x:r.t, y:(r[k]-rg[0])/(rg[1]-rg[0])*100, v:r[k]}));
+  });
+  c.options.scales.x.min = t0; c.options.scales.x.max = now;
+  c.update('none');
+}
+
+/* ---------- planilla de datos (últimos puntos, se actualiza con cada lectura) ---------- */
+const DT_ROWS = 200;
+const DT_SHORT = {temp:'Temp.', o2:'O₂', turb:'Turb.', cond:'Cond.', ph:'pH', chl:'Clo-a', q:null};
+const fmtDS = t => { const d = new Date(t); return `${pad(d.getDate())}-${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const dtSource = g => tsSource(g);
+function buildData(g){
+  const isR = g==='R', vars = TS_VARS(isR), units = UNITS.filter(u => u.isRiver===isR);
+  $('#tb'+g).innerHTML = `<div class="dt-head"><div class="dt-title"><h3>${isR?'Ríos':'Lagunas'}</h3><div class="ptabs" role="tablist" id="pt${g}"><button type="button" role="tab" data-p="data" aria-selected="true">Datos</button><button type="button" role="tab" data-p="ev" aria-selected="false">Eventos</button></div></div>` +
+    `<div class="dt-ctl" id="dctl${g}">` +
+    `<button class="btn" id="dc${g}" type="button">Exportar CSV</button></div></div>` +
+    `<div id="pd${g}"><div class="tablewrap dt"><table><thead><tr><th>Fecha y hora<small>dd-mm hh:mm:ss</small></th>${vars.map(([k,l,un]) => `<th title="${l}${un?' ('+un+')':''}">${DT_SHORT[k]||l}<small>${un||'\u00a0'}</small></th>`).join('')}</tr></thead><tbody id="dtb${g}"></tbody></table></div>` +
+    `<div class="hint" id="dn${g}" style="margin-top:6px"></div></div><div id="ev${g}" hidden></div>`;
+  $('#pt'+g).addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    const ev = b.dataset.p==='ev';
+    document.querySelectorAll(`#pt${g} button`).forEach(x => x.setAttribute('aria-selected', x===b ? 'true' : 'false'));
+    $('#pd'+g).hidden = ev; $('#ev'+g).hidden = !ev; $('#dctl'+g).hidden = ev;
+  });
+  $('#dc'+g).addEventListener('click', () => exportData(g));
+}
+function updateData(g){
+  const vars = TS_VARS(g==='R'), src = dtSource(g), rows = src.slice(-DT_ROWS).reverse();
+  $('#dtb'+g).innerHTML = rows.map(r => `<tr><td class="t num">${fmtDS(r.t)}</td>${vars.map(([k,,,,d]) => `<td class="num">${nfx(r[k],d)}</td>`).join('')}</tr>`).join('');
+  $('#dn'+g).textContent = `Últimos ${rows.length} de ${src.length} puntos de las últimas 24 h · ${state.unitSel[g] ? scopeLabel(g) : 'media de las unidades en línea'} · datos sintéticos`;
+}
+function exportData(g){
+  const vars = TS_VARS(g==='R'), src = dtSource(g), name = state.unitSel[g] || ((g==='R'?'rios':'lagunas')+'-media');
+  const head = 'fecha_hora,' + vars.map(([k,l,un]) => `${k}${un?'_'+un.replace(/[^\wµ]+/g,''):''}`).join(',') + '\n';
+  const body = src.map(r => new Date(r.t).toISOString() + ',' + vars.map(([k,,,,d]) => r[k].toFixed(d+1)).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([head+body], {type:'text/csv;charset=utf-8'})); a.download = `iris-demo-${name}-24h-sintetico.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- eventos ---------- */
+function renderEvents(){
+  ['R','L'].forEach(g => {
+    const rows = EVENTS.filter(e => e.unit[0]===g && (!state.unitSel[g] || e.unit===state.unitSel[g]) && (!state.fType[g] || e.type===state.fType[g]));
+    $('#evBody'+g).innerHTML = rows.length ? rows.map(e =>
+      `<tr><td class="t num">${fmtDT(e.t)}</td><td><b>${e.unit}</b></td><td><span class="tag ${e.type}">${e.type}</span></td><td>${e.msg}</td></tr>`).join('')
+      : `<tr><td colspan="4" class="hint">Sin eventos para este filtro.</td></tr>`;
+  });
+}
+function buildEvents(){
+  ['R','L'].forEach(g => {
+    const units = UNITS.filter(u => u.isRiver === (g==='R'));
+    $('#ev'+g).innerHTML = `
+      <div class="filters">
+        <label>Tipo <select id="fType${g}"><option value="">Todos</option>${['Alarma','Normalizado','Tratamiento','Mantención'].map(t => `<option>${t}</option>`).join('')}</select></label>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Fecha y hora</th><th>Unidad</th><th>Tipo</th><th>Detalle</th></tr></thead>
+        <tbody id="evBody${g}"></tbody>
+      </table></div>`;
+    $('#fType'+g).addEventListener('change', e => { state.fType[g] = e.target.value; renderEvents(); });
+  });
+}
+
+/* ---------- ciclo en vivo ---------- */
+function refresh(){ updateKpis(); renderEvents(); updateTs('R'); updateTs('L'); updateData('R'); updateData('L'); }
+function tick(){
+  const now = Date.now();
+  UNITS.forEach(u => {
+    if(u.offline) return;
+    u.series.push(reading(u, now, liveRng));
+    while(u.series.length && u.series[0].t < now - DAY) u.series.shift();
+  });
+  state.lastTick = now;
+  evaluate(false);
+  refresh();
+}
+
+/* ---------- muestras y trazabilidad ---------- */
+const STAGES = ['Colecta','Recepción','Extracción','PCR/qPCR','Secuenciación','Completado'];
+const ROLES = ['Técnico de terreno','Encargado de recepción','Técnico de laboratorio','Técnico de laboratorio','Unidad de secuenciación','Encargado de archivo'];
+const LABS = ['UdeC','U. Mayor','ULagos','UV','UACh','UTA'];
+const STYPES = ['Agua','Sedimento','Tejido','Contenido estomacal'];
+const BASINS = [['Lauca/Chungará',-18.2,-69.2],['Loa',-22.4,-68.9],['Elqui',-29.9,-70.9],['Aconcagua',-32.9,-70.7],['Maipo',-33.6,-70.6],['Rapel',-34.2,-71.3],['Maule',-35.6,-71.5],['Biobío',-37.5,-72.3],['Imperial',-38.7,-72.6],['Toltén',-39.2,-72.4],['Valdivia',-39.8,-72.6],['Bueno',-40.3,-72.9],['Puelo',-41.6,-72.1],['Aysén',-45.4,-72.5],['Baker',-47.6,-72.7],['Serrano',-51.2,-73.0],['Tierra del Fuego',-54.0,-69.0]];
+const SPECIES = ['Trucha arcoíris','Salmón chinook','Carpa','Rana africana','Didymo','Castor','Visón americano'];
+/* lista original de genSamples: no cambiar, fija el número de llamadas a rng(); el pase assignSites() reasigna las especies después */
+const GEN_SP = ['Trucha arcoíris','Trucha café','Salmón chinook','Rana africana','Didymo','Castor'];
+const LATE_DAYS = 7;
+const fmtD = t => { const d = new Date(t); return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`; };
+let SAMPLES = [];
+function ensureSamples(){ if(!SAMPLES.length){ SAMPLES = genSamples(); assignSites(SAMPLES); } return SAMPLES; }
+const ms = {sel:0, q:'', lab:'', st:'', ty:'', qf:'', stg:null};
+
+function genSamples(){
+  const rng = mulberry32(4242), now = Date.now();
+  const pick = a => a[Math.floor(rng()*a.length)];
+  const hex = n => Array.from({length:n}, () => '0123456789abcdef'[Math.floor(rng()*16)]).join('');
+  const basinFor = sp => {
+    let from = 0, to = 16;
+    if(sp==='Castor') from = to = 16;
+    else if(sp==='Rana africana'){ from = 3; to = 6; }
+    else if(sp==='Didymo'){ from = 7; }
+    else if(sp==='Salmón chinook'){ from = 6; }
+    else if(rng() > .15){ from = 6; }
+    return BASINS[from + Math.floor(rng()*(to-from+1))];
+  };
+  const out = [];
+  for(let n=25; n<=144; n++){
+    const r = rng();
+    let stage = r<.07?0 : r<.19?1 : r<.32?2 : r<.45?3 : r<.57?4 : 5;
+    const type = pick(STYPES);
+    const species = (type==='Agua'||type==='Sedimento') ? pick(GEN_SP) : (type==='Tejido' ? pick(GEN_SP.slice(0,3)) : null);
+    const b = basinFor(species || 'Trucha arcoíris');
+    const gaps = Array.from({length:6}, () => 1 + Math.floor(rng()*5));
+    const curDays = stage<5 ? (rng()<.12 ? 8+Math.floor(rng()*12) : Math.floor(rng()*6)) : Math.floor(rng()*70);
+    out.push({i:out.length, code:'IRIS-2026-'+String(n).padStart(4,'0'), type, species, lab:pick(LABS), basin:b[0],
+      lat:b[1]+(rng()-.5)*.5, lon:b[2]+(rng()-.5)*.5, stage, gaps, curDays, ctrl:false, signal:false, sha:[hex(64),hex(64),hex(64)],
+      gb:[0.8+rng()*1.6, 0.8+rng()*1.6]});
+  }
+  // controles negativos
+  [5,18,33,47,60,78,90,104].forEach(k => { const s = out[k]; s.ctrl = true; s.type = 'Control negativo'; s.species = null; });
+  [47,90].forEach(k => { const s = out[k]; s.stage = 4 + (k===47?1:0); s.signal = true; });
+  // códigos duplicados
+  out[70].code = out[69].code; out[70].lab = LABS[(LABS.indexOf(out[69].lab)+2)%LABS.length];
+  out[100].code = out[99].code; out[100].lab = LABS[(LABS.indexOf(out[99].lab)+3)%LABS.length];
+  // muestra hilo conductor
+  const h = out.find(s => s.code==='IRIS-2026-0142');
+  Object.assign(h, {type:'Agua', species:'Didymo', lab:'UdeC', basin:'Imperial', lat:-38.7412, lon:-72.5863, stage:5, curDays:12, ctrl:false, signal:false});
+  // fechas por etapa y resultado
+  out.forEach(s => {
+    s.dates = new Array(6).fill(null);
+    const anchor = now - s.curDays*DAY;
+    s.dates[s.stage] = anchor;
+    for(let k=s.stage-1; k>=0; k--) s.dates[k] = s.dates[k+1] - s.gaps[k+1]*DAY;
+    s.late = s.stage<5 && (now - s.dates[s.stage])/DAY > LATE_DAYS;
+    if(s.stage < 3) s.result = 'Pendiente';
+    else if(s.ctrl) s.result = s.signal ? 'Señal detectada' : 'Sin señal';
+    else if(s.type==='Agua' || s.type==='Sedimento') s.result = (s.code==='IRIS-2026-0142' || rng()<.35) ? 'Positivo' : 'Negativo';
+    else s.result = 'No aplica';
+  });
+  const cnt = {}; out.forEach(s => cnt[s.code] = (cnt[s.code]||0)+1);
+  out.forEach(s => s.dup = cnt[s.code] > 1);
+  return out;
+}
+const sStatus = s => s.stage===5 ? 'Completa' : (s.late ? 'Atrasada' : 'En curso');
+const sTarget = s => s.ctrl ? 'Control de contaminación' : (s.type==='Contenido estomacal' ? 'ADN dietario' : (s.type==='Tejido' ? 'Genética de poblaciones · '+s.species : 'eDNA · '+s.species));
+
+/* Jerarquía: las fases (izquierda) dominan al control de calidad (derecha).
+   skip='stg': cuenta fases sin filtro de fase ni de calidad (no dependen del panel derecho).
+   skip='qf': cuenta calidad dentro de la fase elegida y de los demás filtros. */
+function sFilter(skip){
+  const q = ms.q.trim().toLowerCase();
+  return SAMPLES.filter(s =>
+    (!q || s.code.toLowerCase().includes(q) || s.basin.toLowerCase().includes(q)) &&
+    (skip==='lab' || !ms.lab || s.lab===ms.lab) && (skip==='ty' || !ms.ty || s.type===ms.ty) && (!ms.st || sStatus(s)===ms.st) &&
+    (skip==='stg' || ms.stg===null || s.stage===ms.stg) &&
+    (skip==='qf' || skip==='stg' || !ms.qf || (ms.qf==='late' && s.late) || (ms.qf==='curso' && sStatus(s)==='En curso') || (ms.qf==='dup' && s.dup)));
+}
+const sFiltered = () => sFilter();
+/* Gráficos circulares: color fijo por entidad (no cambia al filtrar). Cada uno ignora su propio filtro para seguir mostrando todas las opciones. */
+const PIE_TYPES = STYPES.concat(['Control negativo']);
+const PIES = {
+  lab:{el:'#mLab', title:'Laboratorio', names:LABS, key:s => s.lab, skip:'lab'},
+  ty:{el:'#mTyp', title:'Tipo de muestra', names:PIE_TYPES, key:s => s.type, skip:'ty'}
+};
+const pieChart = {};
+/* Dona: etiquetas fuera de cada corte, a los lados: solo el nombre (corto), sin línea guía. Se separan para que no se pisen; cantidad y porcentaje están en el tooltip. */
+const sliceLabels = {id:'sliceLabels', afterDatasetsDraw(chart){
+  const ctx = chart.ctx, data = chart.data.datasets[0].data, names = chart.data.labels, tot = data.reduce((a,b) => a+b, 0);
+  if(!tot) return;
+  const items = [];
+  chart.getDatasetMeta(0).data.forEach((arc,i) => {
+    if(!data[i]) return;
+    const ang = (arc.startAngle + arc.endAngle)/2, c = Math.cos(ang), sn = Math.sin(ang);
+    items.push({i, c, ex:arc.x + c*arc.outerRadius, ey:arc.y + sn*arc.outerRadius, y:arc.y + sn*(arc.outerRadius + 10), right:c >= 0, cx:arc.x, r:arc.outerRadius});
+  });
+  const H = 12, top = H/2, bot = chart.height - H/2;
+  [true,false].forEach(side => {
+    const g = items.filter(o => o.right===side).sort((p,q) => p.y - q.y);
+    g.forEach((o,k) => { o.y = Math.max(top, k ? Math.max(o.y, g[k-1].y + H) : o.y); });
+    for(let k = g.length-1; k >= 0; k--){ if(g[k].y > bot - (g.length-1-k)*H) g[k].y = bot - (g.length-1-k)*H; }
+  });
+  ctx.save(); ctx.textBaseline = 'middle';
+  items.forEach(o => {
+    const dir = o.right ? 1 : -1, tx = o.cx + dir*(o.r + 6), short = names[o.i].length > 11 ? names[o.i].split(' ')[0] : names[o.i];
+    ctx.textAlign = o.right ? 'left' : 'right';
+    ctx.fillStyle = cssv('--text'); ctx.font = '600 8.5px system-ui,sans-serif';
+    let txt = short; const room = chart.width/2 - o.r - 7;
+    while(txt.length > 2 && ctx.measureText(txt).width > room) txt = txt.slice(0, -2) + '…';
+    ctx.fillText(txt, tx, o.y);
+  });
+  ctx.restore();
+}};
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function buildPies(){
+  Object.entries(PIES).forEach(([id,P]) => {
+    $(P.el).innerHTML = `<div class="sg-head"><h3>${P.title}</h3></div>
+      <div class="pie-body"><div class="pie-cv"><canvas id="pc-${id}" role="img" aria-label="${P.title}"></canvas></div></div>`;
+  });
+}
+function renderPies(){
+  Object.entries(PIES).forEach(([id,P]) => {
+    const rows = sFilter(P.skip), counts = P.names.map(n => rows.filter(s => P.key(s)===n).length), tot = rows.length;
+    const colors = P.names.map((_,i) => cssv('--c'+(i+1)));
+    $('#pc-'+id).setAttribute('aria-label', P.title + ': ' + P.names.map((n,i) => n+' '+counts[i]).join(', '));
+    if(typeof Chart === 'undefined') return;
+    if(!pieChart[id]){
+      pieChart[id] = new Chart($('#pc-'+id), {type:'doughnut', data:{labels:P.names, datasets:[{data:counts, backgroundColor:colors, borderColor:cssv('--surface'), borderWidth:2}]},
+        plugins:[sliceLabels], options:{responsive:true, maintainAspectRatio:false, cutout:'58%', animation:{duration:200}, layout:{padding:{left:38,right:38,top:2,bottom:2}}, plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:c => { const t = c.dataset.data.reduce((a,b) => a+b, 0); return ` ${c.label}: ${c.parsed} (${t ? Math.round(c.parsed/t*100) : 0}%)`; }}}}}});
+    } else {
+      pieChart[id].data.datasets[0].data = counts;
+      pieChart[id].update();
+    }
+  });
+}
+function renderAll(){ renderQC(); renderStg(); renderPies(); renderTable(); }
+function seg6(s){
+  const cls = s.stage===5 ? 'full' : (s.late ? 'late' : '');
+  return `<div class="seg6 ${cls}" title="${STAGES[s.stage]}">` + STAGES.map((_,k) => `<i class="${s.stage===5 || k<s.stage ? 'done' : (k===s.stage ? 'cur' : '')}"></i>`).join('') + '</div>';
+}
+function renderStg(){
+  const base = sFilter('stg'), counts = STAGES.map((_,k) => base.filter(s => s.stage===k).length);
+  $('#mStg').innerHTML = `<div class="sg-head"><h3>Muestras por fase</h3><span class="sm">clic para filtrar la tabla</span></div><div class="stgrid">` +
+    `<button type="button" class="stg tot" data-stg="all" title="Todas las fases" aria-pressed="${ms.stg===null}"><span class="n num">${base.length}</span><span class="lbl">Total</span><i class="bar"><b style="width:${base.length?100:0}%"></b></i></button>` +
+    STAGES.map((l,k) => `<button type="button" class="stg${k===5?' last':''}" data-stg="${k}" aria-pressed="${ms.stg===k}"><span class="n num">${counts[k]}</span><span class="lbl">${l}</span><i class="bar"><b style="width:${base.length?counts[k]/base.length*100:0}%"></b></i></button>`).join('') + '</div>';
+  document.querySelectorAll('#mStg .stg').forEach(b => b.addEventListener('click', () => { const k = b.dataset.stg==='all' ? null : +b.dataset.stg; ms.stg = (k===null || ms.stg===k) ? null : k; renderAll(); }));
+}
+function renderQC(){
+  const base = sFilter('qf');
+  const late = base.filter(s => s.late).length, curso = base.filter(s => sStatus(s)==='En curso').length, dup = base.filter(s => s.dup).length;
+  const rows = [['','Total','muestras en el filtro actual',base.length,'tot'],['late','Atrasadas',`más de ${LATE_DAYS} días en una misma etapa`,late,'bad'],['curso','En curso','en proceso y dentro del plazo (sin atraso)',curso,'warn'],['dup','Códigos duplicados','mismo código en más de una muestra',dup,'warn']];
+  $('#mQC').innerHTML = `<div class="sg-head"><h3>Control de calidad</h3><span class="sm">${ms.stg===null?'en todas las fases':'dentro de '+STAGES[ms.stg]}</span></div>` +
+    '<div class="qcgrid">' + rows.map(([k,l,sub,n,c]) => `<button type="button" class="qcrow ${n?c:''}" title="${sub}" data-qf="${k}" aria-pressed="${ms.qf===k}"><span class="n num">${n}</span><span class="lbl">${l}<small>${sub}</small></span></button>`).join('') + '</div>';
+  document.querySelectorAll('#mQC .qcrow').forEach(b => b.addEventListener('click', () => { ms.qf = ms.qf===b.dataset.qf ? '' : b.dataset.qf; renderAll(); }));
+}
+function buildList(){
+  const opt = (a,all) => `<option value="">${all}</option>` + a.map(x => `<option>${x}</option>`).join('');
+  $('#mList').innerHTML = `<h3>Muestras</h3>
+    <div class="filters">
+      <input type="search" id="mq" placeholder="Buscar código o cuenca" aria-label="Buscar muestra">
+      <label>Laboratorio <select id="mlab">${opt(LABS,'Todos')}</select></label>
+      <label>Tipo <select id="mty">${opt(STYPES.concat(['Control negativo']),'Todos')}</select></label>
+      <label>Estado <select id="mst">${opt(['En curso','Atrasada','Completa'],'Todos')}</select></label>
+    </div>
+    <div class="tablewrap tall"><table><thead><tr><th>Código</th><th>Tipo</th><th>Lab.</th><th>Cuenca</th><th>Progreso</th><th>Estado</th></tr></thead><tbody id="mBody"></tbody></table></div>
+    <div class="hint" id="mCount" style="margin-top:6px"></div>`;
+  $('#mq').addEventListener('input', e => { ms.q = e.target.value; renderAll(); });
+  $('#mlab').addEventListener('change', e => { ms.lab = e.target.value; renderAll(); });
+  $('#mty').addEventListener('change', e => { ms.ty = e.target.value; renderAll(); });
+  $('#mst').addEventListener('change', e => { ms.st = e.target.value; renderAll(); });
+  $('#mBody').addEventListener('click', e => { const tr = e.target.closest('tr.mrow'); if(!tr) return; selectSample(+tr.dataset.i); });
+}
+function renderTable(){
+  const rows = sFiltered();
+  $('#mBody').innerHTML = rows.length ? rows.map(s => {
+    const st = sStatus(s), chip = st==='Completa' ? 'ok' : (st==='Atrasada' ? 'alert' : 'warn');
+    return `<tr class="mrow${s.i===ms.sel?' sel':''}" data-i="${s.i}"><td class="mc">${s.code}${s.dup?'<span class="flag w">duplicado</span>':''}${s.ctrl&&s.signal?'<span class="flag">señal</span>':''}</td><td>${s.type}</td><td>${s.lab}</td><td>${s.basin}</td><td>${seg6(s)}</td><td><span class="chip ${chip}">${st}</span></td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="hint">Sin muestras para este filtro.</td></tr>';
+  $('#mCount').textContent = `${rows.length} de ${SAMPLES.length} muestras`;
+}
+function renderSheet(){
+  const s = SAMPLES[ms.sel], st = sStatus(s), chip = st==='Completa' ? 'ok' : (st==='Atrasada' ? 'alert' : 'warn');
+  const tl = STAGES.map((l,k) => {
+    const cls = (s.stage===5 || k<s.stage) ? 'done' : (k===s.stage ? 'cur'+(s.late?' late':'') : '');
+    const dt = s.dates[k] ? fmtD(s.dates[k]) : '—';
+    return `<div class="n ${cls}"><span class="dot"></span><div class="tx"><b>${l}</b><span>${ROLES[k]} · ${k===0?'terreno':s.lab}</span></div><span class="dt num">${cls.startsWith('cur')?'desde '+dt:(cls?dt:'—')}</span></div>`;
+  }).join('');
+  const files = s.stage===5 ? `<table class="files"><thead><tr><th>Archivo</th><th>Tamaño</th><th>SHA-256</th></tr></thead><tbody>` +
+      [[`${s.code}_R1.fastq.gz`,nfx(s.gb[0],1)+' GB',s.sha[0]],[`${s.code}_R2.fastq.gz`,nfx(s.gb[1],1)+' GB',s.sha[1]],[`${s.code}_metadatos.json`,'4 KB',s.sha[2]]]
+        .map(f => `<tr><td>${f[0]}</td><td class="num">${f[1]}</td><td class="h">${f[2].slice(0,12)}…</td></tr>`).join('') + '</tbody></table>'
+    : '<div class="hint">Los archivos de secuencia se asocian al llegar a Completado.</div>';
+  const rc = s.result==='Positivo' || s.result==='Señal detectada' ? 'alert' : (s.result==='Pendiente' ? 'warn' : 'ok');
+  $('#mSheet').innerHTML = `<div class="sheet">
+    <div class="dhead"><div><div style="font-size:1.15rem;font-weight:700">${s.code}</div><div class="hint">${s.type} · ${s.lab}</div></div><span class="chip ${chip}">${st}</span></div>
+    ${s.ctrl&&s.signal?'<div class="flag" style="display:block;margin:0 0 8px;padding:6px 10px;border-radius:8px">Control negativo con señal: revisar contaminación</div>':''}
+    <div class="sheet-top"><div id="qrBox"></div><dl class="kv">
+      <dt>Cuenca</dt><dd>${s.basin}</dd><dt>Coordenadas</dt><dd class="num">${nfx(s.lat,4)}, ${nfx(s.lon,4)}</dd>
+      <dt>Colecta</dt><dd class="num">${fmtD(s.dates[0])}</dd><dt>Objetivo</dt><dd>${sTarget(s)}</dd>
+      <dt>Resultado</dt><dd><span class="chip ${rc}">${s.result}</span></dd></dl></div>
+    <h4>Cadena de custodia</h4><div class="tl">${tl}</div>
+    <h4>Archivos asociados</h4>${files}
+    <div class="links"><button class="btn" type="button" id="printBtn">Imprimir etiqueta</button>
+      ${s.species && s.result==='Positivo' ? '<button class="btn" type="button" id="atlasBtn">Ver detección en el mapa →</button>' : '<button class="btn" type="button" disabled title="Sin detección positiva">Ver detección en el mapa →</button>'}</div></div>`;
+  if(typeof QRCode !== 'undefined') new QRCode($('#qrBox'), {text:s.code, width:96, height:96, colorDark:'#000000', colorLight:'#ffffff'});
+  $('#printBtn').addEventListener('click', printLabel);
+  const ab = $('#atlasBtn'); if(ab) ab.addEventListener('click', () => { location.hash = 'invasoras/' + encodeURIComponent(s.code); });
+}
+function printLabel(){
+  const s = SAMPLES[ms.sel], box = $('#qrBox');
+  const img = box.querySelector('img'), cv = box.querySelector('canvas');
+  const src = img && img.src ? img.src : (cv ? cv.toDataURL() : '');
+  $('#printLabel').innerHTML = `${src?`<img src="${src}" alt="QR">`:''}<div class="pc">${s.code}</div><div>${s.type} · ${s.lab}</div><div>${s.basin} · colecta ${fmtD(s.dates[0])}</div>`;
+  window.print();
+}
+function selectSample(i){
+  ms.sel = i;
+  document.querySelectorAll('#mBody tr.mrow').forEach(tr => tr.classList.toggle('sel', +tr.dataset.i===i));
+  renderSheet();
+}
+function scrollToSel(){
+  const wrap = document.querySelector('#mList .tablewrap'), tr = document.querySelector('#mBody tr.sel');
+  if(wrap && tr) wrap.scrollTop = Math.max(0, tr.offsetTop - wrap.clientHeight/2);
+}
+function selectSampleByCode(code){
+  const s = SAMPLES.find(x => x.code===code);
+  if(s){ selectSample(s.i); scrollToSel(); }
+}
+function initMuestras(){
+  ensureSamples();
+  ms.sel = SAMPLES.find(s => s.code==='IRIS-2026-0142').i;
+  buildList(); buildPies(); renderAll(); renderSheet(); scrollToSel();
+}
+
+
+/* ---------- utilidades de especies y geografía ---------- */
+const spColor = n => cssv('--c' + (SPECIES.indexOf(n)+1));
+const slugSp = n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'-');
+const spFromSlug = sl => SPECIES.find(n => slugSp(n)===sl);
+const BASIN_BY = Object.fromEntries(BASINS.map(b => [b[0], [b[1], b[2]]]));
+const hav = (a,b) => { const R = 6371, k = Math.PI/180, dA = (b[0]-a[0])*k, dO = (b[1]-a[1])*k, x = Math.sin(dA/2)**2 + Math.cos(a[0]*k)*Math.cos(b[0]*k)*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.sqrt(x)); };
+const CHILE_BOUNDS = [[-56,-76],[-17,-66]];
+function newMap(id){
+  const el = $('#'+id);
+  if(typeof L === 'undefined'){ el.innerHTML = '<div class="nomap">Mapa no disponible sin conexión</div>'; return null; }
+  const m = L.map(id, {zoomSnap:.25});
+  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom:12, attribution:'Tiles © Esri — Esri, HERE, Garmin, FAO, NOAA, USGS · © OpenStreetMap contributors'}).addTo(m);
+  L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom:12}).addTo(m);
+  m.fitBounds(CHILE_BOUNDS, {padding:[8,8]});
+  return m;
+}
+const tg = (attrs, color, label, pressed, role) => `<button type="button" class="tg" ${role ? `role="radio" aria-checked="${pressed}"` : `aria-pressed="${pressed}"`} ${attrs} style="--gc:${color}"><i></i>${label}</button>`;
+
+/* ---------- Invasoras v2: alertas + distribución y riesgo ---------- */
+/* Todo es sintético: red esquemática, sitios, histórico y modelo con parámetros supuestos. */
+const ECO = {'Altiplano':['Lauca/Chungará','Loa'], 'Mediterránea':['Elqui','Aconcagua','Maipo','Rapel','Maule'], 'Templada valdiviana':['Biobío','Imperial','Toltén','Valdivia','Bueno','Puelo'], 'Patagonia':['Aysén','Baker','Serrano','Tierra del Fuego']};
+const ECO_NAMES = Object.keys(ECO);
+const ECO_OF = Object.fromEntries(ECO_NAMES.flatMap(e => ECO[e].map(b => [b, e])));
+const SP_ECO = {'Trucha arcoíris':ECO_NAMES, 'Salmón chinook':['Templada valdiviana','Patagonia'], 'Carpa':['Mediterránea'], 'Rana africana':['Mediterránea'], 'Didymo':['Templada valdiviana','Patagonia'], 'Castor':['Patagonia'], 'Visón americano':['Mediterránea','Templada valdiviana','Patagonia']};
+const spBasins = sp => BASINS.map(b => b[0]).filter(b => SP_ECO[sp].includes(ECO_OF[b]) && (sp!=='Castor' || b==='Serrano' || b==='Tierra del Fuego'));
+const ANT_PARAMS = {
+  'Trucha arcoíris':{topt:13, sig:4, L:300, p:.10, pw:.30, mode:'activa', cross:false},
+  'Salmón chinook':{topt:10, sig:4, L:400, p:.08, pw:.35, mode:'activa', cross:false},
+  'Carpa':{topt:20, sig:5, L:150, p:.05, pw:.25, mode:'activa', cross:false},
+  'Rana africana':{topt:19, sig:4, L:120, p:.06, pw:.20, mode:'activa', cross:false},
+  'Didymo':{topt:9, sig:4, L:200, p:.12, pw:.50, mode:'pasiva', cross:false},
+  'Castor':{topt:6, sig:3, L:60, p:.05, pw:.20, mode:'activa', cross:true},
+  'Visón americano':{topt:10, sig:6, L:80, p:.06, pw:.25, mode:'activa', cross:true}};
+const RAMP = ['#184f95','#3987e5','#9ec5f4'];   // una sola gama azul, oscuro (bajo) a claro (alto) sobre fondo oscuro; validada con --ordinal
+const hexRgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+function rampAt(t){
+  const u = Math.min(1, Math.max(0, t))*2, i = Math.min(1, Math.floor(u)), f = u-i, a = hexRgb(RAMP[i]), b = hexRgb(RAMP[i+1]);
+  return 'rgb(' + a.map((v,k) => Math.round(v + (b[k]-v)*f)).join(',') + ')';
+}
+const rampColor = risk => rampAt(risk/.5);
+const riskCat = r => r>=.5 ? ['Alto','alert'] : r>=.2 ? ['Medio','warn'] : ['Bajo','off'];
+
+/* red de ríos esquemática: una línea este→oeste por cuenca, 4 tramos (Tierra del Fuego: norte→sur) */
+const REACH_NAMES = ['Cabecera','Alto','Medio','Bajo'];
+const DAM_BASINS = ['Maipo','Rapel','Maule','Biobío','Aysén'];
+const NET = [];
+BASINS.forEach(([name,lat,lon]) => {
+  for(let k=0; k<4; k++){
+    const a = name==='Tierra del Fuego' ? [lat+.7-.35*k, lon] : [lat, lon+.7-.35*k];
+    const b = name==='Tierra del Fuego' ? [lat+.7-.35*(k+1), lon] : [lat, lon+.7-.35*(k+1)];
+    NET.push({id:`${name}-${k+1}`, basin:name, eco:ECO_OF[name], order:k, name:REACH_NAMES[k], line:[a,b]});
+  }
+});
+const NET_BY = Object.fromEntries(NET.map(r => [r.id, r]));
+const DAMS = DAM_BASINS.map(b => ({basin:b, at:NET_BY[b+'-2'].line[1]}));   // entre los tramos alto y medio
+const lerp = (a,b,f) => [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f];
+const SITES = [];
+NET.forEach(r => [.3,.7].forEach((f,i) => { const p = lerp(r.line[0], r.line[1], f); SITES.push({code:r.id+'AB'[i], basin:r.basin, eco:r.eco, order:r.order, lat:p[0], lon:p[1]}); }));
+const SITES_BY_BASIN = Object.fromEntries(BASINS.map(b => [b[0], SITES.filter(s => s.basin===b[0])]));
+
+/* ¿puede pasar la especie del tramo i al tramo j de una misma cuenca? */
+function canStep(P, basin, i, j){
+  if(P.mode==='pasiva' && j<=i) return false;
+  if(!P.cross && DAM_BASINS.includes(basin) && Math.min(i,j)<=1 && Math.max(i,j)>=2) return false;
+  return true;
+}
+
+/* registros históricos sintéticos (2019-2025): 1-2 cuencas iniciales por especie y expansión gradual */
+const HIST_FORBID = {'Didymo':['Imperial']};   // para que la muestra 0142 sea primera detección en su cuenca
+const HIST_YEARS = [2019,2026];
+const HIST = (function(){
+  const r = mulberry32(2019), out = [];
+  SPECIES.forEach(sp => {
+    const P = ANT_PARAMS[sp], cand = spBasins(sp).filter(b => !(HIST_FORBID[sp] || []).includes(b)), have = new Set();
+    const add = (rc, y) => { have.add(rc.id); out.push({species:sp, basin:rc.basin, reach:rc.order, year:y}); };
+    const nSeed = Math.min(Math.max(1, cand.length-1), 1 + Math.floor(r()*2)), pool = cand.slice();   // deja al menos una cuenca por colonizar
+    for(let k=0; k<nSeed; k++){ const b = pool.splice(Math.floor(r()*pool.length), 1)[0]; add(NET_BY[b+'-'+(1+Math.floor(r()*4))], 2019); }
+    for(let y=2020; y<=2025; y++){
+      const n = 1 + Math.floor(r()*2);
+      for(let e=0; e<n; e++){
+        const cur = [...have], from = NET_BY[cur[Math.floor(r()*cur.length)]];
+        if(r() < .55){
+          const opts = [from.order-1, from.order+1].filter(o => o>=0 && o<=3 && !have.has(`${from.basin}-${o+1}`) && canStep(P, from.basin, from.order, o));
+          if(opts.length){ add(NET_BY[`${from.basin}-${opts[Math.floor(r()*opts.length)]+1}`], y); continue; }
+        }
+        const tg_ = cand.filter(b => !cur.some(id => NET_BY[id].basin===b));
+        if(!tg_.length) continue;
+        const w = tg_.map(b => Math.exp(-Math.min(...cur.map(id => hav(BASIN_BY[b], BASIN_BY[NET_BY[id].basin])))/P.L) + .02), tot = w.reduce((a,b) => a+b, 0);
+        let u = r()*tot, k = 0; while(k < w.length-1 && u >= w[k]){ u -= w[k]; k++; }
+        add(NET_BY[tg_[k]+'-1'], y);
+      }
+    }
+  });
+  return out;
+})();
+
+/* pase posterior sobre las muestras: especie, cuenca y sitio. No toca code, type, lab, stage, dates, result ni ctrl. */
+function assignSites(out){
+  const r = mulberry32(9090), pick = a => a[Math.floor(r()*a.length)];
+  out.forEach(s => {
+    if(s.ctrl || !(s.type==='Agua' || s.type==='Sedimento' || s.type==='Tejido')) return;   // controles y contenido estomacal: sin especie ni sitio
+    if(s.code!=='IRIS-2026-0142'){
+      s.species = pick(s.type==='Tejido' ? SPECIES.filter(n => n!=='Didymo') : SPECIES);
+      s.basin = pick(spBasins(s.species));
+    }
+    const site = pick(SITES_BY_BASIN[s.basin]);
+    s.site = site.code; s.reach = site.order;
+    s.lat = site.lat + (r()-.5)*.04; s.lon = site.lon + (r()-.5)*.04;
+  });
+}
+
+const isDet = s => !s.ctrl && !!s.species && !!s.site && (s.result==='Positivo' || s.result==='No aplica');   // detección o ejemplar
+const reachId = s => `${s.basin}-${s.reach+1}`;
+const resLabel = s => s.result==='No aplica' ? 'Ejemplar (tejido)' : s.result;
+
+/* presencia por tramo hasta un año: HIST + detecciones de 2026 */
+function presenceAt(sp, year){
+  const set = new Set(HIST.filter(h => h.species===sp && h.year<=year).map(h => `${h.basin}-${h.reach+1}`));
+  if(year>=2026) ensureSamples().forEach(s => { if(s.species===sp && isDet(s)) set.add(reachId(s)); });
+  return set;
+}
+
+/* modelo ilustrativo; parámetros supuestos. Presencia dada: sirve también para las pruebas. */
+function modelFrom(sp, Y, warm, present){
+  const P = ANT_PARAMS[sp];
+  const presBasins = [...new Set([...present].map(id => NET_BY[id].basin))];
+  return NET.map(rc => {
+    const [lat] = BASIN_BY[rc.basin], T = 4 + .4*(lat+56) + warm, S = Math.exp(-((T-P.topt)**2)/(2*P.sig**2));
+    const base = {id:rc.id, basin:rc.basin, eco:rc.eco, order:rc.order, T, S};
+    if(present.has(rc.id)) return {...base, present:true, pd:0, ps:0, pres:0, risk:0, srcIn:null, srcOut:null};
+    let keep = 1, best = null, bestC = -1;
+    NET.forEach(o => {
+      if(o.basin!==rc.basin || !present.has(o.id) || !canStep(P, rc.basin, o.order, rc.order)) return;
+      const steps = Math.abs(o.order-rc.order), c = P.pw*Math.pow(.5, steps-1);
+      keep *= (1-c); if(c > bestC){ bestC = c; best = {id:o.id, order:o.order, steps}; }
+    });
+    const pd = 1-keep;
+    let ps = 0, bestO = null;
+    if(rc.order===0){
+      let k2 = 1, bc = -1;
+      presBasins.forEach(a => { if(a===rc.basin) return; const d = hav(BASIN_BY[rc.basin], BASIN_BY[a]), c = P.p*Math.exp(-d/P.L); k2 *= (1-c); if(c > bc){ bc = c; bestO = {name:a, d}; } });
+      ps = bestO ? 1-k2 : 0;
+    }
+    const pres = 1-(1-pd)*(1-ps);
+    return {...base, present:false, pd, ps, pres, risk:1-Math.pow(1-pres*S, Y), srcIn:best, srcOut:bestO};
+  });
+}
+const antModel2 = (sp, Y, warm, year) => modelFrom(sp, Y, warm, presenceAt(sp, year));
+
+/* sitios: visitas y último resultado por especie */
+function siteInfo(){
+  const m = new Map(SITES.map(s => [s.code, {site:s, visits:0, last:0, bySp:{}, det:{}}]));
+  ensureSamples().forEach(s => {
+    if(s.ctrl || !s.site) return;
+    const o = m.get(s.site), t = s.dates[0];
+    o.visits++; if(t > o.last) o.last = t;
+    if(s.species){ if(!o.bySp[s.species] || t > o.bySp[s.species].t) o.bySp[s.species] = {s, t}; if(isDet(s)) o.det[s.species] = true; }
+  });
+  return m;
+}
+
+/* estado de verificación de las detecciones positivas */
+const DET_ST = [['Reportada (en validación)','warn'],['Validada por laboratorio','ok'],['Informada a SERNAPESCA / MMA','off']];
+function detStatus(s){
+  if(s.informed) return 2;
+  const d = (Date.now() - s.dates[3]) / DAY;
+  return d < 5 ? 0 : d <= 14 ? 1 : 2;
+}
+function detFeed(){
+  const all = ensureSamples(), dets = all.filter(isDet);
+  return all.filter(s => !s.ctrl && s.species && s.site && s.result==='Positivo').map(s => {
+    const prevHist = HIST.some(h => h.species===s.species && h.basin===s.basin);
+    const prevDet = dets.some(o => o!==s && o.species===s.species && o.basin===s.basin && (o.dates[0] < s.dates[0] || (o.dates[0]===s.dates[0] && o.i < s.i)));
+    return {s, st:detStatus(s), first:!prevHist && !prevDet};
+  }).sort((a,b) => b.s.dates[0]-a.s.dates[0] || a.s.i-b.s.i);
+}
+
+const inv = {map:null, nLayer:null, sLayer:null, legend:null, markers:new Map(), view:'riesgo', sp:'Didymo', year:2026, Y:5, warm:0, layers:{sites:true, net:true}, basin:null, reach:null, chart:null,
+  al:{eco:'', sps:new Set(SPECIES), st:'', first:false}};
+
+/* ----- vista Alertas ----- */
+const spDot = n => `<span class="spd" style="background:${spColor(n)}"></span>`;
+function renderAlerts(){
+  const feed = detFeed(), info = siteInfo(), now = Date.now();
+  const surv = new Set(); info.forEach(o => { if(o.visits && (now - o.last)/DAY <= 90) surv.add(o.site.basin); });
+  const kp = [[feed.filter(o => (now - o.s.dates[0])/DAY <= 30).length,'Detecciones en los últimos 30 días'],[feed.filter(o => o.st===0).length,'En validación'],[feed.filter(o => o.first).length,'Primeras detecciones en cuenca'],[surv.size + ' / ' + BASINS.length,'Cuencas con vigilancia (visita en 90 días)']];
+  $('#aKpi').innerHTML = kp.map(([n,l]) => `<div class="kpi"><div class="n num">${n}</div><div class="l">${l}</div></div>`).join('');
+  const f = inv.al, rows = feed.filter(o => (!f.eco || ECO_OF[o.s.basin]===f.eco) && f.sps.has(o.s.species) && (f.st==='' || o.st===+f.st) && (!f.first || o.first));
+  $('#aFeed').innerHTML = `<h3>Detecciones · ${rows.length}</h3>` + (rows.length ? rows.map(o => {
+    const s = o.s, [lbl,cls] = DET_ST[o.st];
+    return `<article class="acard"><div class="ahead">${spDot(s.species)}<b>${s.species}</b><span class="chip ${cls}">${lbl}</span>${o.first ? '<span class="chip alert">Primera detección en la cuenca</span>' : ''}</div>` +
+      `<div class="hint">${s.basin} · ${ECO_OF[s.basin]} · sitio ${s.site}</div><div class="hint">Colecta <span class="num">${fmtD(s.dates[0])}</span> · ${s.lab} · <span class="num">${s.code}</span></div>` +
+      `<div class="alinks"><a href="#muestras/${encodeURIComponent(s.code)}">Ver muestra →</a><a href="#invasoras/${encodeURIComponent(s.code)}">Ver en el mapa →</a>${o.st===1 ? `<button type="button" class="btn" data-inf="${s.i}">Informar a SERNAPESCA / MMA</button>` : ''}</div></article>`;
+  }).join('') : '<div class="hint">Sin detecciones para este filtro.</div>');
+}
+function buildAlerts(){
+  $('#aCtl').innerHTML =
+    `<div class="ctl-row" style="margin-bottom:10px"><span class="tgl" style="margin:0">Especie</span><div class="tgrow" id="aSp" style="margin:0">${SPECIES.map(n => tg(`data-sp="${n}"`, spColor(n), n, true)).join('')}</div></div>` +
+    `<div class="ctl-row"><label>Ecorregión <select class="usel" id="aEco"><option value="">Todas</option>${ECO_NAMES.map(e => `<option>${e}</option>`).join('')}</select></label>` +
+    `<label>Estado <select class="usel" id="aSt"><option value="">Todos</option>${DET_ST.map((x,i) => `<option value="${i}">${x[0]}</option>`).join('')}</select></label>` +
+    `<label><input type="checkbox" id="aFirst"> Solo primeras detecciones</label></div>`;
+  $('#aSub').innerHTML = `<h3>Suscripción a alertas</h3><div class="hint" style="margin-bottom:8px">Elige especie y ecorregión. No se guarda nada en el navegador.</div>` +
+    `<div class="tablewrap"><table><thead><tr><th>Especie</th>${ECO_NAMES.map(e => `<th>${e}</th>`).join('')}</tr></thead><tbody>` +
+    SPECIES.map(n => `<tr><td>${spDot(n)}${n}</td>${ECO_NAMES.map(e => SP_ECO[n].includes(e) ? `<td style="text-align:center"><input type="checkbox" data-s="${n}" data-e="${e}" aria-label="${n} en ${e}"></td>` : '<td style="text-align:center" class="hint" title="Esta especie no aparece en esta ecorregión">—</td>').join('')}</tr>`).join('') +
+    `</tbody></table></div><div class="ctl-row" style="margin-top:10px"><label><input type="checkbox" id="aSubFirst"> Solo primera detección en una cuenca</label><button type="button" class="btn" id="aSave">Guardar suscripción</button></div>`;
+  $('#aSp').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const n = b.dataset.sp; if(inv.al.sps.has(n)) inv.al.sps.delete(n); else inv.al.sps.add(n); b.setAttribute('aria-pressed', inv.al.sps.has(n)); renderAlerts(); });
+  $('#aEco').addEventListener('change', e => { inv.al.eco = e.target.value; renderAlerts(); });
+  $('#aSt').addEventListener('change', e => { inv.al.st = e.target.value; renderAlerts(); });
+  $('#aFirst').addEventListener('change', e => { inv.al.first = e.target.checked; renderAlerts(); });
+  $('#aFeed').addEventListener('click', e => {
+    const b = e.target.closest('button[data-inf]'); if(!b) return;
+    const s = ensureSamples()[+b.dataset.inf]; if(!s) return;
+    s.informed = true; renderAlerts(); toast(`<b>${s.code}</b> informada a SERNAPESCA / MMA (simulado). No se envió nada.`);
+  });
+  $('#aSave').addEventListener('click', () => {
+    const sel = {}; document.querySelectorAll('#aSub input[data-s]').forEach(c => { if(c.checked) (sel[c.dataset.s] = sel[c.dataset.s] || []).push(c.dataset.e); });
+    const txt = Object.keys(sel).map(n => `${n} (${sel[n].join(', ')})`).join('; ');
+    toast(txt ? `<b>Suscripción (simulado)</b><br>Recibirías avisos de: ${txt}${$('#aSubFirst').checked ? ' · solo la primera detección en una cuenca' : ''}.` : '<b>Suscripción (simulado)</b><br>No elegiste ninguna especie ni ecorregión.');
+  });
+}
+
+/* ----- vista Distribución y riesgo ----- */
+function basinRows(model, info){
+  return BASINS.map(([name,lat,lon]) => {
+    const rs = model.filter(x => x.basin===name), np = rs.filter(x => !x.present).sort((a,b) => b.risk-a.risk), sites = SITES_BY_BASIN[name].map(s => info.get(s.code)).filter(o => o.visits>0);
+    return {name, lat, lon, eco:ECO_OF[name], nPres:rs.length-np.length, top:np[0] || null, S:rs[0].S, T:rs[0].T, nSites:sites.length, last:sites.reduce((m,o) => Math.max(m, o.last), 0)};
+  });
+}
+function riskTarget(model, rows){
+  if(inv.reach){ const t = model.find(x => x.id===inv.reach); if(t) return t; }
+  const r = rows.find(x => x.name===inv.basin);
+  return r && r.top ? r.top : (r ? model.find(x => x.basin===r.name) : null);
+}
+function srcMsg(t){
+  if(t.present) return `${inv.sp} ya está presente en ${t.id}.`;
+  const temp = `la temperatura es ${t.S>=.5 ? 'adecuada' : 'poco adecuada'} para ${inv.sp}`;
+  if(t.pd===0 && t.ps===0) return `Sin fuente de propagación registrada; ${temp}.`;
+  const from = t.pd >= t.ps ? `dentro de la cuenca, ${t.srcIn.order < t.order ? 'aguas arriba' : 'aguas abajo'} (desde ${t.srcIn.id})` : `salto desde ${t.srcOut.name} (${Math.round(t.srcOut.d)} km)`;
+  return `El riesgo viene sobre todo de ${from}, y ${temp}.`;
+}
+const fadeOp = last => { if(!last) return .4; const d = (Date.now()-last)/DAY; return d < 30 ? 1 : d > 180 ? .4 : 1 - .6*(d-30)/150; };
+function sitePopup(o){
+  const s = o.site, q = o.bySp[inv.sp];
+  return `<b>${s.code}</b> · ${s.basin}<br>Visitas: <span class="num">${o.visits}</span> · última visita: <span class="num">${o.last ? fmtD(o.last) : '—'}</span><br>` +
+    `${inv.sp}: ${q ? `${resLabel(q.s)} (<span class="num">${fmtD(q.t)}</span>)` : 'sin muestras'}<br><span class="hint">Sin detección no significa ausencia.</span>` + (q ? `<br><a href="#muestras/${encodeURIComponent(q.s.code)}">Ver muestra →</a>` : '');
+}
+function buildInvCtl(){
+  $('#iCtl').innerHTML =
+    `<div class="ctl-row" style="margin-bottom:10px"><span class="tgl" style="margin:0">Especie</span><div class="tgrow" id="iSp" role="radiogroup" aria-label="Especie" style="margin:0">${SPECIES.map(n => tg(`data-sp="${n}"`, spColor(n), n, false, true)).join('')}</div></div>` +
+    `<div class="ctl-row"><label>Año <input type="range" id="iYr" min="${HIST_YEARS[0]}" max="${HIST_YEARS[1]}" step="1" value="${inv.year}" aria-label="Año de la línea de tiempo"><b class="num" id="iYrv" style="color:var(--text)"></b></label>` +
+    `<label>Horizonte <input type="range" id="iY" min="1" max="10" step="1" value="${inv.Y}" aria-label="Horizonte en años"><b class="num" id="iYv" style="color:var(--text)"></b></label>` +
+    `<div class="ts-range" id="iW" role="group" aria-label="Calentamiento">${[0,1,2].map(w => `<button type="button" data-w="${w}" aria-pressed="false">+${w} °C</button>`).join('')}</div>` +
+    `<label><input type="checkbox" id="iLs" ${inv.layers.sites?'checked':''}> Sitios</label><label><input type="checkbox" id="iLn" ${inv.layers.net?'checked':''}> Red</label></div>`;
+  $('#iSp').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; inv.sp = b.dataset.sp; inv.basin = null; inv.reach = null; renderRisk();
+    try{ history.replaceState(null, '', '#invasoras/riesgo/' + slugSp(inv.sp)); }catch(_){} });
+  $('#iYr').addEventListener('input', e => { inv.year = +e.target.value; renderRisk(); });
+  $('#iY').addEventListener('input', e => { inv.Y = +e.target.value; renderRisk(); });
+  $('#iW').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; inv.warm = +b.dataset.w; renderRisk(); });
+  $('#iLs').addEventListener('change', e => { inv.layers.sites = e.target.checked; renderRisk(); });
+  $('#iLn').addEventListener('change', e => { inv.layers.net = e.target.checked; renderRisk(); });
+}
+function syncInvCtl(){
+  document.querySelectorAll('#iSp button').forEach(b => b.setAttribute('aria-checked', b.dataset.sp===inv.sp));
+  document.querySelectorAll('#iW button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w===inv.warm));
+  $('#iYrv').textContent = String(inv.year);
+  $('#iYv').textContent = inv.Y + (inv.Y===1 ? ' año' : ' años');
+  const ls = $('#iLs'); ls.checked = inv.layers.sites; ls.disabled = inv.year < 2026; ls.title = inv.year < 2026 ? 'Los sitios de muestreo son de 2026' : '';
+}
+function ensureMap(){
+  if(inv.mapTried) return;
+  inv.mapTried = true;
+  inv.map = newMap('iMap');
+  if(!inv.map) return;
+  inv.nLayer = L.layerGroup().addTo(inv.map); inv.sLayer = L.layerGroup().addTo(inv.map);
+  const leg = L.control({position:'topright'});
+  leg.onAdd = () => { inv.legend = L.DomUtil.create('div','mleg'); return inv.legend; };
+  leg.addTo(inv.map);
+}
+function renderRisk(){
+  syncInvCtl();
+  const info = siteInfo(), model = antModel2(inv.sp, inv.Y, inv.warm, inv.year), rows = basinRows(model, info), col = spColor(inv.sp);
+  if(!inv.basin || !rows.some(r => r.name===inv.basin)){ const t = model.filter(x => !x.present).sort((a,b) => b.risk-a.risk)[0]; inv.basin = t ? t.basin : rows[0].name; inv.reach = null; }
+  const tgt = riskTarget(model, rows), pres = model.filter(x => x.present), top = model.filter(x => !x.present).sort((a,b) => b.risk-a.risk)[0];
+  const nDetSites = [...info.values()].filter(o => o.det[inv.sp]).length;
+  const kp = [[new Set(pres.map(x => x.basin)).size + ' / ' + BASINS.length,`Cuencas con presencia en ${inv.year}`],[pres.length + ' / ' + NET.length,'Tramos con presencia'],[inv.year===2026 ? nDetSites : '—','Sitios con detección (2026)'],
+    top ? [top.risk < .01 ? 'Sin riesgo relevante' : top.id + ' · ' + Math.round(top.risk*100) + ' %', `Tramo prioritario (riesgo a ${inv.Y} a)`] : ['—','Tramo prioritario']];
+  $('#iKpi').innerHTML = kp.map(([n,l],i) => `<div class="kpi"><div class="n num"${i===3 ? ' style="font-size:1.15rem;padding:5px 0"' : ''}>${n}</div><div class="l">${l}</div></div>`).join('');
+  if(inv.map){
+    inv.nLayer.clearLayers(); inv.sLayer.clearLayers(); inv.markers.clear();
+    const surf = cssv('--surface'), mut = cssv('--muted'), off = cssv('--off');
+    if(inv.layers.net){
+      model.forEach(m => {
+        const rc = NET_BY[m.id], sel = tgt && m.id===tgt.id;
+        const w = m.present ? 4 : 2 + 4*Math.min(1, m.risk/.5), c = m.present ? col : rampColor(m.risk);
+        if(sel) L.polyline(rc.line, {color:'#ffffff', weight:w+4, opacity:.6}).addTo(inv.nLayer);
+        const pl = L.polyline(rc.line, {color:c, weight:w, opacity:.95});
+        pl.bindTooltip(`${m.id} (${REACH_NAMES[m.order].toLowerCase()}) · ${m.present ? 'presente' : 'riesgo ' + Math.round(m.risk*100) + ' %'}`);
+        pl.on('click', () => { inv.basin = m.basin; inv.reach = m.id; renderRisk(); });
+        pl.addTo(inv.nLayer);
+      });
+      DAMS.forEach(d => L.rectangle([[d.at[0]-.04, d.at[1]-.04],[d.at[0]+.04, d.at[1]+.04]], {color:'#6b7782', weight:1, fillColor:'#9aa7b1', fillOpacity:.9}).bindTooltip('Represa (esquemática)').addTo(inv.nLayer));
+    }
+    if(inv.layers.sites && inv.year>=2026) info.forEach(o => {
+      const s = o.site, q = o.bySp[inv.sp], det = !!o.det[inv.sp];
+      let m;
+      if(det) m = L.circleMarker([s.lat,s.lon], {radius:6, fillColor:col, fillOpacity:.95, color:surf, weight:2});
+      else m = L.circleMarker([s.lat,s.lon], {radius:4, fillOpacity:0, color:off, weight:1.5, opacity:fadeOp(o.last), dashArray: q && q.s.result==='Pendiente' ? '2 3' : null});
+      m.bindPopup(sitePopup(o)); m.addTo(inv.sLayer); inv.markers.set(s.code, m);
+    });
+    if(inv.legend) inv.legend.innerHTML = `<div><i style="background:${col}"></i>Presente (${inv.year})</div><div>Riesgo a ${inv.Y} a</div><div style="height:8px;border-radius:4px;margin:2px 0;background:linear-gradient(90deg,${RAMP.join(',')})"></div><div style="display:flex;justify-content:space-between"><span>bajo</span><span>medio</span><span>alto</span></div><div><i style="background:transparent;border:1.5px solid ${off}"></i>Sin detección</div><div><i style="background:#9aa7b1;border-radius:2px"></i>Represa</div>`;
+  }
+  /* tabla por ecorregión y cuenca */
+  $('#iBasins').innerHTML = `<h3>Cuencas · ${inv.sp} · ${inv.year}</h3><div class="tablewrap"><table><thead><tr><th>Cuenca</th><th>Tramos con presencia</th><th>Riesgo máximo a ${inv.Y} a</th><th>Idoneidad</th><th>Sitios · última visita</th></tr></thead><tbody>` +
+    ECO_NAMES.map(e => `<tr class="grp"><td colspan="5">${e}</td></tr>` + rows.filter(r => r.eco===e).map(r => {
+      const rk = r.top ? `<div class="rbar"><span><i style="width:${Math.min(100, r.top.risk*100)}%;background:${rampColor(r.top.risk)}"></i></span><b class="num">${Math.round(r.top.risk*100)} %</b></div>` : '<span class="chip ok">Presente en todos</span>';
+      return `<tr class="mrow${r.name===inv.basin?' sel':''}" data-b="${r.name}"><td>${r.name}</td><td class="num">${r.nPres} / 4</td><td>${rk}</td><td class="num">${Math.round(r.S*100)} %</td><td class="num">${r.nSites} / 8 · ${r.last ? fmtD(r.last) : '—'}</td></tr>`; }).join('')).join('') + '</tbody></table></div>';
+  /* detalle del tramo o cuenca */
+  if(inv.chart){ inv.chart.destroy(); inv.chart = null; }
+  const showScen = !!(tgt && !tgt.present);
+  const title = inv.reach && tgt ? `${tgt.id} · ${REACH_NAMES[tgt.order]}` : `${inv.basin} · ${ECO_OF[inv.basin]}`;
+  let st = [['—','Temperatura supuesta'],['—','Idoneidad térmica'],['—','Presión'],['—','Riesgo']], msg = 'Sin tramos para mostrar.';
+  if(tgt){
+    st = [[nfx(tgt.T,1)+' °C','Temperatura supuesta'],[Math.round(tgt.S*100)+' %','Idoneidad térmica']];
+    st.push(tgt.present ? ['Presente','Estado en '+inv.year] : [Math.round(tgt.pres*100)+' %','Presión anual (dentro + salto)']);
+    st.push(tgt.present ? ['—','Riesgo'] : [Math.round(tgt.risk*100)+' %','Riesgo a '+inv.Y+(inv.Y===1?' año':' años')]);
+    msg = (!inv.reach && tgt ? `Tramo de mayor riesgo de la cuenca: ${tgt.id}. ` : '') + srcMsg(tgt);
+  }
+  $('#iDetail').innerHTML = `<h3>${title}</h3><div class="dstats">${st.map(([n,l]) => `<div><b class="num">${n}</b><span>${l}</span></div>`).join('')}</div><div class="hint">${msg}</div>` +
+    (showScen ? `<div class="tgl" style="margin-top:12px">Escenarios de calentamiento</div><div style="position:relative;height:200px"><canvas id="iCv" role="img" aria-label="Riesgo del tramo según el horizonte, por escenario de calentamiento"></canvas></div>` : '');
+  if(showScen && typeof Chart !== 'undefined'){
+    const yrs = [1,2,3,4,5,6,7,8,9,10], pr = presenceAt(inv.sp, inv.year), ds = [0,1,2].map(w => ({label:`+${w} °C`, borderColor:RAMP[w], backgroundColor:RAMP[w], borderWidth:2, pointRadius:0, pointHoverRadius:4, tension:.25,
+      data: yrs.map(y => { const q = modelFrom(inv.sp, y, w, pr).find(x => x.id===tgt.id); return Math.round((q ? q.risk : 0)*1000)/10; })}));
+    const grid = cssv('--grid'), muted = cssv('--muted');
+    inv.chart = new Chart($('#iCv'), {type:'line', data:{labels:yrs.map(y => y + ' a'), datasets:ds}, plugins:[{id:'endLabels', afterDatasetsDraw(ch){
+        const c = ch.ctx, q = ch.data.datasets.map((d,i) => ({l:d.label, p:ch.getDatasetMeta(i).data.slice(-1)[0]})).filter(o => o.p).map(o => ({l:o.l, x:o.p.x, y:o.p.y})).sort((a,b) => a.y-b.y);
+        for(let k=1; k<q.length; k++) if(q[k].y - q[k-1].y < 12) q[k].y = q[k-1].y + 12;
+        q.forEach(o => { c.save(); c.fillStyle = cssv('--text'); c.font = '600 10px system-ui,sans-serif'; c.textBaseline = 'middle'; c.fillText(o.l, o.x+6, o.y); c.restore(); });
+      }}],
+      options:{responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{right:42}}, interaction:{mode:'index', intersect:false},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(0)} %`}}},
+        scales:{x:{grid:{color:grid}, ticks:{color:muted}}, y:{min:0, max:100, grid:{color:grid}, ticks:{color:muted, callback:v => v + ' %'}}}}});
+  }
+}
+function invFocus(code){
+  const s = ensureSamples().find(x => x.code===code);
+  if(!s || !s.species || !s.site){ return false; }
+  inv.sp = s.species; inv.year = 2026; inv.layers.sites = true; inv.basin = s.basin; inv.reach = reachId(s);
+  invSetView('riesgo');
+  const m = inv.markers.get(s.site);
+  if(m && inv.map){ inv.map.setView(m.getLatLng(), 8); m.openPopup(); }
+  return true;
+}
+function invSetView(v){
+  inv.view = v;
+  $('#iAlerts').hidden = v!=='alertas'; $('#iRisk').hidden = v!=='riesgo';
+  document.querySelectorAll('#iView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===v));
+  if(v==='riesgo'){ ensureMap(); renderRisk(); if(inv.map) inv.map.invalidateSize(); }
+  else renderAlerts();
+}
+function invRoute(p){
+  if(!inited.invasoras){ inited.invasoras = true; initInv(); }
+  if(p[0]==='riesgo'){ const sp = spFromSlug(decodeURIComponent(p[1] || '')); if(sp){ inv.sp = sp; inv.basin = null; inv.reach = null; } invSetView('riesgo'); }
+  else if(p[0]==='alertas') invSetView('alertas');
+  else if(p[0] && invFocus(decodeURIComponent(p[0]))) return;
+  else invSetView('riesgo');
+}
+function initInv(){
+  ensureSamples();
+  $('#iAssume').innerHTML = `<summary>Supuestos del modelo</summary><div class="hint" style="margin:8px 0"><b>Ilustra el tipo de modelo de distribución que IRIS propone en KS3; un modelo real requiere hidrografía, registros validados y variables ambientales.</b> Las cuencas son una línea recta este-oeste con 4 tramos (cabecera, alto, medio, bajo) y las represas son sintéticas.</div>` +
+    `<div class="hint">T<sub>cuenca</sub> = 4 + 0,4 × (lat + 56) + calentamiento · Idoneidad S = exp(−(T − Topt)² / 2σ²)<br>` +
+    `Dentro de la cuenca: p<sub>dentro</sub> = pw × 0,5<sup>(pasos−1)</sup> desde cada tramo con presencia, combinados como 1 − Π(1 − p). Las especies pasivas (Didymo) solo avanzan aguas abajo; ninguna cruza una represa salvo castor y visón.<br>` +
+    `Entre cuencas (solo tramos de cabecera): p<sub>salto</sub> = 1 − Π(1 − p·exp(−d/L)) sobre las demás cuencas con presencia, con d entre centroides.<br>` +
+    `Presión = 1 − (1 − p<sub>dentro</sub>)(1 − p<sub>salto</sub>) · Riesgo = 1 − (1 − Presión × S)<sup>años</sup></div>` +
+    `<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Especie</th><th>Topt (°C)</th><th>σ (°C)</th><th>L (km)</th><th>p anual</th><th>pw</th><th>Movimiento</th></tr></thead><tbody>${SPECIES.map(n => { const q = ANT_PARAMS[n]; return `<tr><td>${spDot(n)}${n}</td><td class="num">${q.topt}</td><td class="num">${q.sig}</td><td class="num">${q.L}</td><td class="num">${nfx(q.p,2)}</td><td class="num">${nfx(q.pw,2)}</td><td>${q.mode}${q.cross ? ', cruza barreras' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+  buildAlerts(); buildInvCtl();
+  $('#iView').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; location.hash = b.dataset.v==='alertas' ? 'invasoras/alertas' : 'invasoras/riesgo/' + slugSp(inv.sp); });
+  $('#iBasins').addEventListener('click', e => { const tr = e.target.closest('tr[data-b]'); if(!tr) return; inv.basin = tr.dataset.b; inv.reach = null; renderRisk(); if(inv.map) inv.map.setView(BASIN_BY[inv.basin], 8); });
+}
+
+/* ---------- arranque ---------- */
+function toggleVar(g,k){
+  const off = tsState[g].off;
+  if(off.has(k)) off.delete(k); else off.add(k);
+  updateKpis(); updateTs(g);
+}
+$('#statsRow').addEventListener('click', e => { const t = e.target.closest('.st.g[data-k]'); if(t) toggleVar(t.dataset.g, t.dataset.k); });
+$('#statsRow').addEventListener('keydown', e => { if(e.key!=='Enter' && e.key!==' ') return; const t = e.target.closest('.st.g[data-k]'); if(t){ e.preventDefault(); toggleVar(t.dataset.g, t.dataset.k); } });
+buildStats(); buildTs('R'); buildTs('L'); buildData('R'); buildData('L'); buildEvents();
+evaluate(true);
+updateKpis(); renderEvents(); updateTs('R'); updateTs('L'); updateData('R'); updateData('L');
+showTab();
+setInterval(tick, 3000);
+</script>
+</body>
+</html>
